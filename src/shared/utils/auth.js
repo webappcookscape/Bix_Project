@@ -14,13 +14,24 @@ export const getStoredUser = () => {
 export const getInternalToken = () => localStorage.getItem("token");
 export const getClientToken = () => localStorage.getItem("clientToken");
 
+const clearServerSessionCookie = () => {
+  try {
+    const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:5000/api");
+    fetch(`${apiBase}/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
+  } catch {
+    // Ignore logout cookie cleanup failure
+  }
+};
+
 export const clearInternalAuth = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
+  clearServerSessionCookie();
 };
 
 export const clearClientAuth = () => {
   localStorage.removeItem("clientToken");
+  clearServerSessionCookie();
 };
 
 export const clearAllAuth = () => {

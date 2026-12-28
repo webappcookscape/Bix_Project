@@ -3,24 +3,47 @@ const prisma = new PrismaClient();
 const { sendUserPushNotification } = require('../services/notificationService');
 const { sendReviewTemplate } = require('../services/whatsappService');
 
+const formatEmployeeRole = (role) => {
+    const map = {
+        CLIENT_RELATIONSHIP_EXECUTIVE: 'CRE',
+        BUSINESS_HEAD: 'Business Head',
+        LEAD_OPERATION: 'Lead Operation',
+        SITE_SUPERVISOR: 'AE',
+        SUPER_ADMIN: 'Admin',
+        MANAGER: 'Manager',
+        EMPLOYEE: 'Employee'
+    };
+    return map[(role || '').toUpperCase()] || role || 'CRE';
+};
+
 /**
  * Helper to trigger WhatsApp Review Request immediately
  * Used for In-Time / Arrival triggers
  */
 async function processWhatsAppReview(entryId) {
     try {
-        const entry = await prisma.walkinHubEntry.findUnique({ where: { id: entryId } });
+        const entry = await prisma.walkinHubEntry.findUnique({
+            where: { id: entryId },
+            include: {
+                cre: { select: { id: true, name: true, role: true } }
+            }
+        });
         if (!entry || entry.whatsappSent || !entry.contactNumber) {
             return entry;
         }
 
-        const result = await sendReviewTemplate(entry.contactNumber, entry.clientName);
+        const result = await sendReviewTemplate(
+            entry.contactNumber,
+            entry.clientName,
+            entry.cre?.name,
+            formatEmployeeRole(entry.cre?.role)
+        );
         
         const updateData = {
             whatsappSent: true,
             whatsappStatus: result.success ? 'SENT' : 'FAILED',
             whatsappSentAt: new Date(),
-            whatsappError: result.success ? null : (typeof result.error === 'string' ? result.error : (result.error?.message || 'WhatsApp Error'))
+            whatsappError: result.success ? null : (typeof (result.error?.error || result.error) === 'string' ? (result.error?.error || result.error) : ((result.error?.error || result.error)?.message || 'WhatsApp Error'))
         };
 
         return await prisma.walkinHubEntry.update({

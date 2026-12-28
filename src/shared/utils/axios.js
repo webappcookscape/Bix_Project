@@ -4,6 +4,7 @@ import { clearClientAuth, clearInternalAuth } from "./auth";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:5000/api"),
+    withCredentials: true,
     headers: {},
 });
 
@@ -57,13 +58,13 @@ api.interceptors.response.use(
         }
 
         if (error.response && error.response.status === 401) {
-            dispatchSafeEvent('auth-error', { message: 'Unauthorized' });
             const isClientRoute = window.location.pathname.startsWith('/client');
             if (isClientRoute) {
                 clearClientAuth();
             } else {
                 clearInternalAuth();
             }
+            dispatchSafeEvent('auth-error', { message: 'Unauthorized' });
         }
         return Promise.reject(error);
     }

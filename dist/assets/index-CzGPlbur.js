@@ -17444,12 +17444,22 @@ const getStoredUser = () => {
 };
 const getInternalToken = () => localStorage.getItem("token");
 const getClientToken = () => localStorage.getItem("clientToken");
+const clearServerSessionCookie = () => {
+  try {
+    const apiBase = "http://localhost:5001/api";
+    fetch(`${apiBase}/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {
+    });
+  } catch {
+  }
+};
 const clearInternalAuth = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
+  clearServerSessionCookie();
 };
 const clearClientAuth = () => {
   localStorage.removeItem("clientToken");
+  clearServerSessionCookie();
 };
 const getDefaultInternalRoute = (user = getStoredUser()) => {
   if (ADMIN_ROLES.includes(user.role)) return "/admin/dashboard";
@@ -17463,9 +17473,10 @@ const getDefaultAppRoute = () => {
   if (getInternalToken()) return getDefaultInternalRoute();
   return "/login";
 };
-const hasAllowedRole = (allowedRoles, user = getStoredUser()) => allowedRoles.includes(user.role);
+const hasAllowedRole = (allowedRoles2, user = getStoredUser()) => allowedRoles2.includes(user.role);
 const api = axios.create({
   baseURL: "http://localhost:5001/api",
+  withCredentials: true,
   headers: {}
 });
 let activeRequests = 0;
@@ -19259,6 +19270,7 @@ const AppProvider = ({ children }) => {
   const [projects, setProjects] = reactExports.useState([]);
   const [tasks, setTasks] = reactExports.useState([]);
   const [loading, setLoading] = reactExports.useState(true);
+  const [refreshKey, setRefreshKey] = reactExports.useState(0);
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -19332,6 +19344,7 @@ const AppProvider = ({ children }) => {
     try {
       const res = await api.post("/projects", project2);
       setProjects((prev) => [...prev, res.data]);
+      setRefreshKey((prev) => prev + 1);
     } catch (err) {
       console.error("Error adding project:", err);
       const msg = err.response?.data?.error || err.message || "Failed to add project";
@@ -28838,9 +28851,7 @@ const Employees = () => {
                   /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "SUPER_ADMIN", children: "Super Admin" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "VIEW_ONLY_ADMIN", children: "View Only Admin" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "SITE_SUPERVISOR", children: "AE (Application Engineer)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "CLIENT_RELATIONSHIP_EXECUTIVE", children: "Client Relationship Executive (CRE)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "BUSINESS_HEAD", children: "Business Head (BH)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "LEAD_OPERATION", children: "Lead Operation" })
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "CLIENT_RELATIONSHIP_EXECUTIVE", children: "Client Relationship Executive (CRE)" })
                 ]
               }
             )
@@ -29049,7 +29060,35 @@ const ProjectGrid = ({ projects, onEdit }) => {
     project2.id
   )) }) });
 };
-const ProjectDrawer = ({ isOpen, onClose, onSubmit, initialData, isEditing }) => {
+const ProjectDrawer = ({
+  isOpen,
+  onClose,
+  onSubmit,
+  initialData,
+  isEditing
+}) => {
+  const extractCoordinatesFromMapUrl = (url) => {
+    if (!url) return null;
+    const patterns = [
+      /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+      /[?&]q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+      /[?&]query=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+      /[?&]ll=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+      /[?&]center=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
+      /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+      /(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/
+    ];
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match) {
+        return {
+          latitude: match[1],
+          longitude: match[2]
+        };
+      }
+    }
+    return null;
+  };
   const { employees } = useApp();
   const [form, setForm] = reactExports.useState(initialData);
   const [searchTerm, setSearchTerm] = reactExports.useState("");
@@ -29156,968 +29195,1101 @@ Project Created Successfully.
               }
             )
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 overflow-y-auto p-6 bg-slate-50/50", children: /* @__PURE__ */ jsxRuntimeExports.jsx("form", { id: "project-form", onSubmit: handleSubmit, className: "space-y-8", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("fieldset", { disabled: isViewOnly && isEditing, className: "space-y-8 disabled:opacity-80", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-indigo-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-indigo-200" }),
-                " Core Information"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
-                    "Project Name ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      name: "name",
-                      value: form.name,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all",
-                      placeholder: "e.g. Villa Renovation"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-span-1", children: isEditing && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Project Code" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      disabled: true,
-                      name: "projectCode",
-                      value: form.projectCode,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 font-mono cursor-not-allowed"
-                    }
-                  )
-                ] }) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "CP Number" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "cpNumber",
-                      value: form.cpNumber,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
-                      placeholder: "Contract/Plot No"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
-                    "Site Location ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      name: "location",
-                      value: form.location,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
-                      placeholder: "City, Area"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Business Head (BH)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "businessHeadId",
-                      value: form.businessHeadId || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No Business Head Assigned --" }),
-                        employees.filter((emp) => emp.role === "SUPER_ADMIN").map((bh) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: bh.id, children: [
-                          bh.name,
-                          " (",
-                          bh.email,
-                          ")"
-                        ] }, bh.id))
-                      ]
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400 mt-1", children: "Only SUPER_ADMIN employees can be Business Heads." })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Created By" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "createdBy",
-                      value: form.createdBy || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all",
-                      placeholder: "e.g. Sales Team / Admin Name"
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-amber-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-amber-200" }),
-                " Project Tracking"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Property Type" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "propertyType",
-                      value: form.propertyType || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Type --" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Residential (Villa)", children: "Residential (Villa)" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Residential (Apartment)", children: "Residential (Apartment)" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Commercial", children: "Commercial" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Office Space", children: "Office Space" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Retail", children: "Retail" })
-                      ]
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Scope of Work" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "scopeOfWork",
-                      value: form.scopeOfWork || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Scope --" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Full Interior", children: "Full Interior" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Partial Interior", children: "Partial Interior" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Renovation", children: "Renovation" })
-                      ]
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Lead Source" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "leadSource",
-                      list: "leadSourceOptions",
-                      value: form.leadSource || "",
-                      onChange: handleChange,
-                      placeholder: "Walk-in, Referral, etc.",
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-amber-500 transition-all"
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("datalist", { id: "leadSourceOptions", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Walk-in" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Referral" })
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Client Relationship Executive (CRE)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "salesRep",
-                      value: form.salesRep || "",
-                      onChange: handleChange,
-                      placeholder: "e.g. John Doe",
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-amber-500 transition-all"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Feasibility Architect (FA)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "faId",
-                      value: form.faId || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No FA Assigned --" }),
-                        employees.filter((emp) => emp.role === "EMPLOYEE" && emp.department === "FA").map((fa) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: fa.id, children: [
-                          fa.name,
-                          " (",
-                          fa.email,
-                          ")"
-                        ] }, fa.id))
-                      ]
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Loading Architect (LA)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "laId",
-                      value: form.laId || "",
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No LA Assigned --" }),
-                        employees.filter((emp) => emp.role === "EMPLOYEE" && emp.department === "LA").map((la) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: la.id, children: [
-                          la.name,
-                          " (",
-                          la.email,
-                          ")"
-                        ] }, la.id))
-                      ]
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-purple-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-purple-200" }),
-                " Project Location (GPS)"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-purple-50/50 p-4 rounded-xl border border-purple-100 space-y-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "input",
-                  {
-                    placeholder: "Paste link here (e.g. https://maps.app.goo.gl/...)",
-                    className: "flex-1 px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none",
-                    onChange: async (e3) => {
-                      const url = e3.target.value;
-                      const coords = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
-                      if (coords) {
-                        setForm((prev) => ({
-                          ...prev,
-                          latitude: coords[1],
-                          longitude: coords[2]
-                        }));
-                        return;
-                      }
-                      if (url.includes("goo.gl") || url.includes("maps.app")) {
-                        try {
-                          const res = await api.post("/projects/parse-location", { url });
-                          if (res.data.latitude && res.data.longitude) {
-                            setForm((prev) => ({
-                              ...prev,
-                              latitude: res.data.latitude,
-                              longitude: res.data.longitude
-                            }));
-                          }
-                        } catch (err) {
-                          console.warn("Could not resolve map link via backend:", err);
-                        }
-                      }
-                    }
-                  }
-                ) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400 mt-1", children: "Paste a Google Maps link to auto-fill coordinates." }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-4", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase", children: "Latitude" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "input",
-                      {
-                        name: "latitude",
-                        value: form.latitude || "",
-                        onChange: handleChange,
-                        className: "w-full px-3 py-2 bg-white rounded-lg border border-slate-200 outline-none",
-                        placeholder: "12.9716"
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase", children: "Longitude" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "input",
-                      {
-                        name: "longitude",
-                        value: form.longitude || "",
-                        onChange: handleChange,
-                        className: "w-full px-3 py-2 bg-white rounded-lg border border-slate-200 outline-none",
-                        placeholder: "77.5946"
-                      }
-                    )
-                  ] })
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-blue-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-blue-200" }),
-                " Billing Details"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Name" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "billingName",
-                      value: form.billingName,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
-                      placeholder: "Legal Entity / Name"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Phone" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "billingPhone",
-                      value: form.billingPhone,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Address" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "textarea",
-                    {
-                      name: "billingAddress",
-                      value: form.billingAddress,
-                      onChange: handleChange,
-                      rows: "2",
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none resize-none"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "GSTIN" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "gstin",
-                      value: form.gstin,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-emerald-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-emerald-200" }),
-                " Client Details"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white p-5 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs text-slate-500 mb-1", children: "First Name" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      name: "clientFirstName",
-                      value: form.clientFirstName,
-                      onChange: handleChange,
-                      className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs text-slate-500 mb-1", children: "Last Name" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      name: "clientLastName",
-                      value: form.clientLastName,
-                      onChange: handleChange,
-                      className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
-                    "Email ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      type: "email",
-                      name: "clientEmail",
-                      value: form.clientEmail,
-                      onChange: handleChange,
-                      className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
-                    "Phone ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      name: "clientPhone",
-                      value: form.clientPhone,
-                      onChange: handleChange,
-                      className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
-                    "Client Password ",
-                    !isEditing && "*"
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "password",
-                      name: "clientPassword",
-                      value: form.clientPassword,
-                      onChange: handleChange,
-                      className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400",
-                      placeholder: isEditing ? "Leave blank to keep current" : "Set login password"
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-pink-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-pink-200" }),
-                " Spouse Details"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Spouse Name" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "spouseName",
-                      value: form.spouseName,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Contact Number" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "spousePhone",
-                      value: form.spousePhone,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-orange-500 mb-4 flex items-center gap-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-orange-200" }),
-                " Timeline & Budget"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
-                    "Start Date ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      required: true,
-                      type: "date",
-                      name: "startDate",
-                      value: form.startDate,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Deadline" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "date",
-                      name: "deadline",
-                      value: form.deadline,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Total Project Budget (₹)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "number",
-                      name: "budget",
-                      value: form.budget,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
-                      placeholder: "e.g. 1000000"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Timeline" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "select",
-                    {
-                      name: "timelineDuration",
-                      value: form.timelineDuration,
-                      onChange: handleChange,
-                      className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none bg-white",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 30, children: "30 Days" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 45, children: "45 Days" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 60, children: "60 Days" }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 90, children: "90 Days" })
-                      ]
-                    }
-                  )
-                ] })
-              ] })
-            ] }),
-            !isEditing && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "bg-amber-50/50 p-6 rounded-3xl border border-amber-100/50 space-y-6", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-amber-200" }),
-                  " Freezing Mail Info"
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-lg uppercase", children: "Auto-Notify Team" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Project Name (FM)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "name",
-                      value: form.name || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm focus:ring-1 focus:ring-amber-400 outline-none text-sm",
-                      placeholder: "Suryanarayanan Project"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Contact Number (FM)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "clientPhone",
-                      value: form.clientPhone || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
-                      placeholder: "9600..."
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Mail ID (FM)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "clientEmail",
-                      value: form.clientEmail || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
-                      placeholder: "subanth..."
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Project / Location (FM)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "location",
-                      value: form.location || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
-                      placeholder: "Windmare..."
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 py-3 border-y border-amber-100/50 my-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-white/50 p-3 rounded-2xl border border-slate-100 shadow-sm", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-bold text-slate-700 uppercase leading-none mb-1", children: "Send Freezing Mail" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] text-slate-400 font-medium", children: "Auto-Email to Superadmins" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 overflow-y-auto p-6 bg-slate-50/50", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "form",
+            {
+              id: "project-form",
+              onSubmit: handleSubmit,
+              className: "space-y-8",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "fieldset",
+                {
+                  disabled: isViewOnly && isEditing,
+                  className: "space-y-8 disabled:opacity-80",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-indigo-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-indigo-200" }),
+                        " Core Information"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
+                            "Project Name ",
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              name: "name",
+                              value: form.name,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all",
+                              placeholder: "e.g. Villa Renovation"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-span-1", children: isEditing && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Project Code" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              disabled: true,
+                              name: "projectCode",
+                              value: form.projectCode,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 font-mono cursor-not-allowed"
+                            }
+                          )
+                        ] }) }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "CP Number" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "cpNumber",
+                              value: form.cpNumber,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
+                              placeholder: "Contract/Plot No"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
+                            "Site Location ",
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              name: "location",
+                              value: form.location,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
+                              placeholder: "City, Area"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Business Head (BH)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "businessHeadId",
+                              value: form.businessHeadId || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-indigo-500 transition-all",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No Business Head Assigned --" }),
+                                employees.filter((emp) => emp.role === "SUPER_ADMIN").map((bh) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: bh.id, children: [
+                                  bh.name,
+                                  " (",
+                                  bh.email,
+                                  ")"
+                                ] }, bh.id))
+                              ]
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400 mt-1", children: "Only SUPER_ADMIN employees can be Business Heads." })
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Created By" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "createdBy",
+                              value: form.createdBy || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all",
+                              placeholder: "e.g. Sales Team / Admin Name"
+                            }
+                          )
+                        ] })
+                      ] })
                     ] }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: () => setForm((prev) => ({ ...prev, sendEmail: !prev.sendEmail })),
-                        className: `w-10 h-6 p-1 rounded-full relative transition-colors duration-200 outline-none ${form.sendEmail ? "bg-indigo-500" : "bg-slate-200"}`,
-                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-                          motion.div,
-                          {
-                            animate: { x: form.sendEmail ? 16 : 0 },
-                            className: "w-4 h-4 bg-white rounded-full shadow-sm"
-                          }
-                        )
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-white/50 p-3 rounded-2xl border border-slate-100 shadow-sm", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-bold text-slate-700 uppercase leading-none mb-1", children: "WhatsApp Notification" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] text-slate-400 font-medium", children: "Direct alert to FA" })
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-amber-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-amber-200" }),
+                        " Project Tracking"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Property Type" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "propertyType",
+                              value: form.propertyType || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Type --" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Residential (Villa)", children: "Residential (Villa)" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Residential (Apartment)", children: "Residential (Apartment)" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Commercial", children: "Commercial" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Office Space", children: "Office Space" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Retail", children: "Retail" })
+                              ]
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Scope of Work" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "scopeOfWork",
+                              value: form.scopeOfWork || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Scope --" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Full Interior", children: "Full Interior" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Partial Interior", children: "Partial Interior" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Renovation", children: "Renovation" })
+                              ]
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Lead Source" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "leadSource",
+                              list: "leadSourceOptions",
+                              value: form.leadSource || "",
+                              onChange: handleChange,
+                              placeholder: "Walk-in, Referral, etc.",
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("datalist", { id: "leadSourceOptions", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Walk-in" }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Referral" })
+                          ] })
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Client Relationship Executive (CRE)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "salesRep",
+                              value: form.salesRep || "",
+                              onChange: handleChange,
+                              placeholder: "e.g. John Doe",
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Feasibility Architect (FA)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "faId",
+                              value: form.faId || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No FA Assigned --" }),
+                                employees.filter(
+                                  (emp) => emp.role === "EMPLOYEE" && emp.department === "FA"
+                                ).map((fa) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: fa.id, children: [
+                                  fa.name,
+                                  " (",
+                                  fa.email,
+                                  ")"
+                                ] }, fa.id))
+                              ]
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Loading Architect (LA)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "laId",
+                              value: form.laId || "",
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-amber-500 transition-all",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- No LA Assigned --" }),
+                                employees.filter(
+                                  (emp) => emp.role === "EMPLOYEE" && emp.department === "LA"
+                                ).map((la) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: la.id, children: [
+                                  la.name,
+                                  " (",
+                                  la.email,
+                                  ")"
+                                ] }, la.id))
+                              ]
+                            }
+                          )
+                        ] })
+                      ] })
                     ] }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: () => setForm((prev) => ({ ...prev, sendWhatsApp: !prev.sendWhatsApp })),
-                        className: `w-10 h-6 p-1 rounded-full relative transition-colors duration-200 outline-none ${form.sendWhatsApp ? "bg-green-500" : "bg-slate-200"}`,
-                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-                          motion.div,
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-purple-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-purple-200" }),
+                        " ",
+                        "Project Location (GPS)"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-purple-50/50 p-4 rounded-xl border border-purple-100 space-y-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                          "input",
                           {
-                            animate: { x: form.sendWhatsApp ? 16 : 0 },
-                            className: "w-4 h-4 bg-white rounded-full shadow-sm"
+                            name: "googleMapsLink",
+                            value: form.googleMapsLink || "",
+                            placeholder: "Paste link here (e.g. https://maps.app.goo.gl/...)",
+                            className: "flex-1 px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none",
+                            onChange: async (e3) => {
+                              const url = e3.target.value;
+                              setForm((prev) => ({
+                                ...prev,
+                                googleMapsLink: url
+                              }));
+                              const coords = extractCoordinatesFromMapUrl(url);
+                              if (coords) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  latitude: coords.latitude,
+                                  longitude: coords.longitude
+                                }));
+                                return;
+                              }
+                              if (url.includes("google.") || url.includes("goo.gl") || url.includes("maps.app")) {
+                                try {
+                                  const res = await api.post(
+                                    "/projects/parse-location",
+                                    { url }
+                                  );
+                                  if (res.data.latitude && res.data.longitude) {
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      latitude: res.data.latitude,
+                                      longitude: res.data.longitude
+                                    }));
+                                  }
+                                } catch (err) {
+                                  console.warn(
+                                    "Could not resolve map link via backend:",
+                                    err
+                                  );
+                                }
+                              }
+                            }
                           }
-                        )
-                      }
-                    )
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Lead Source (FM)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "leadSource",
-                      list: "leadSourceOptions",
-                      value: form.leadSource || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Freezing Amount (₹)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "number",
-                      name: "freezingAmount",
-                      value: form.freezingAmount || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm focus:ring-1 focus:ring-amber-400 outline-none text-sm",
-                      placeholder: "e.g. 30000"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Variant" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "variant",
-                      value: form.variant || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
-                      placeholder: "e.g. 4x Tuff Gloss"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Woodwork Amount (₹)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "number",
-                      name: "woodworkAmount",
-                      value: form.woodworkAmount || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Add ons Amount (₹)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      type: "number",
-                      name: "addOnsAmount",
-                      value: form.addOnsAmount || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Quote Spreadsheet Link" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "input",
-                    {
-                      name: "quoteLink",
-                      value: form.quoteLink || "",
-                      onChange: handleChange,
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
-                      placeholder: "https://docs.google.com/..."
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "NOTES (FM & PDI)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "textarea",
-                    {
-                      name: "freezingMailNote",
-                      value: form.freezingMailNote || "",
-                      onChange: handleChange,
-                      rows: "3",
-                      className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none resize-none text-sm",
-                      placeholder: "Add instructions or specific requirements..."
-                    }
-                  )
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6 pt-6 border-t border-amber-100", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-3", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs font-bold text-slate-500 uppercase flex items-center gap-2", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 14, className: "text-amber-500" }),
-                      "Send Freezing Mail to:"
+                        ) }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400 mt-1", children: "Paste a Google Maps link to auto-fill coordinates." }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-4", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase", children: "Latitude" }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                              "input",
+                              {
+                                name: "latitude",
+                                value: form.latitude || "",
+                                onChange: handleChange,
+                                className: "w-full px-3 py-2 bg-white rounded-lg border border-slate-200 outline-none",
+                                placeholder: "12.9716"
+                              }
+                            )
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase", children: "Longitude" }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                              "input",
+                              {
+                                name: "longitude",
+                                value: form.longitude || "",
+                                onChange: handleChange,
+                                className: "w-full px-3 py-2 bg-white rounded-lg border border-slate-200 outline-none",
+                                placeholder: "77.5946"
+                              }
+                            )
+                          ] })
+                        ] })
+                      ] })
                     ] }),
-                    form.recipients?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: () => setForm((prev) => ({ ...prev, recipients: [] })),
-                        className: "text-[10px] font-bold text-red-500 hover:text-red-600 transition-colors uppercase tracking-tight",
-                        children: [
-                          "Clear All (",
-                          form.recipients.length,
-                          ")"
-                        ]
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(AnimatePresence, { children: form.recipients?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    motion.div,
-                    {
-                      initial: { opacity: 0, y: -10 },
-                      animate: { opacity: 1, y: 0 },
-                      exit: { opacity: 0, height: 0 },
-                      className: "flex flex-wrap gap-1.5 mb-4 p-2 bg-amber-50/50 rounded-2xl border border-amber-100/50",
-                      children: [...form.recipients].sort((a2, b) => {
-                        const nameA = employees.find((e3) => e3.email === a2)?.name || a2;
-                        const nameB = employees.find((e3) => e3.email === b)?.name || b;
-                        return nameA.localeCompare(nameB);
-                      }).map((email) => {
-                        const emp = employees.find((e3) => e3.email === email);
-                        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                          motion.div,
-                          {
-                            layout: true,
-                            className: "flex items-center gap-1.5 px-2.5 py-1 bg-white border border-amber-200 text-amber-800 rounded-full text-[10px] font-bold shadow-sm",
-                            children: [
-                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: emp?.name || email }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-blue-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-blue-200" }),
+                        " Billing Details"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Name" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "billingName",
+                              value: form.billingName,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
+                              placeholder: "Legal Entity / Name"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Phone" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "billingPhone",
+                              value: form.billingPhone,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Billing Address" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "textarea",
+                            {
+                              name: "billingAddress",
+                              value: form.billingAddress,
+                              onChange: handleChange,
+                              rows: "2",
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none resize-none"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "GSTIN" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "gstin",
+                              value: form.gstin,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] })
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-emerald-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-emerald-200" }),
+                        " ",
+                        "Client Details"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white p-5 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs text-slate-500 mb-1", children: "First Name" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              name: "clientFirstName",
+                              value: form.clientFirstName,
+                              onChange: handleChange,
+                              className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs text-slate-500 mb-1", children: "Last Name" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              name: "clientLastName",
+                              value: form.clientLastName,
+                              onChange: handleChange,
+                              className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
+                            "Email ",
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              type: "email",
+                              name: "clientEmail",
+                              value: form.clientEmail,
+                              onChange: handleChange,
+                              className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
+                            "Phone ",
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              name: "clientPhone",
+                              value: form.clientPhone,
+                              onChange: handleChange,
+                              className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs text-slate-500 mb-1", children: [
+                            "Client Password ",
+                            !isEditing && "*"
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "password",
+                              name: "clientPassword",
+                              value: form.clientPassword,
+                              onChange: handleChange,
+                              className: "w-full px-3 py-2 rounded-lg bg-slate-50 border-none outline-none focus:ring-1 focus:ring-emerald-400",
+                              placeholder: isEditing ? "Leave blank to keep current" : "Set login password"
+                            }
+                          )
+                        ] })
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-pink-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-pink-200" }),
+                        " Spouse Details"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Spouse Name" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "spouseName",
+                              value: form.spouseName,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Contact Number" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "spousePhone",
+                              value: form.spousePhone,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] })
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-orange-500 mb-4 flex items-center gap-2", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-orange-200" }),
+                        " ",
+                        "Timeline & Budget"
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: [
+                            "Start Date ",
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-500", children: "*" })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              required: true,
+                              type: "date",
+                              name: "startDate",
+                              value: form.startDate,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Deadline" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "date",
+                              name: "deadline",
+                              value: form.deadline,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Total Project Budget (₹)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "number",
+                              name: "budget",
+                              value: form.budget,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none",
+                              placeholder: "e.g. 1000000"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-sm font-medium text-slate-700 mb-1", children: "Timeline" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "select",
+                            {
+                              name: "timelineDuration",
+                              value: form.timelineDuration,
+                              onChange: handleChange,
+                              className: "w-full px-4 py-2 rounded-xl border border-slate-200 outline-none bg-white",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 30, children: "30 Days" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 45, children: "45 Days" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 60, children: "60 Days" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 90, children: "90 Days" })
+                              ]
+                            }
+                          )
+                        ] })
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "bg-amber-50/50 p-6 rounded-3xl border border-amber-100/50 space-y-6", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-bold uppercase tracking-wider text-amber-600 flex items-center gap-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-8 h-[1px] bg-amber-200" }),
+                          " ",
+                          "Freezing Mail Info"
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-2 py-1 bg-amber-100 text-amber-700 text-[10px] font-bold rounded-lg uppercase", children: isEditing ? "Editable On Update" : "Auto-Notify Team" })
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Project Name (FM)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "name",
+                              value: form.name || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm focus:ring-1 focus:ring-amber-400 outline-none text-sm",
+                              placeholder: "Suryanarayanan Project"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Contact Number (FM)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "clientPhone",
+                              value: form.clientPhone || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
+                              placeholder: "9600..."
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Mail ID (FM)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "clientEmail",
+                              value: form.clientEmail || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
+                              placeholder: "subanth..."
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Project / Location (FM)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "location",
+                              value: form.location || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
+                              placeholder: "Windmare..."
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 py-3 border-y border-amber-100/50 my-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-white/50 p-3 rounded-2xl border border-slate-100 shadow-sm", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-bold text-slate-700 uppercase leading-none mb-1", children: "Send Freezing Mail" }),
+                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] text-slate-400 font-medium", children: "Auto-Email to Superadmins" })
+                            ] }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                              "button",
+                              {
+                                type: "button",
+                                onClick: () => setForm((prev) => ({
+                                  ...prev,
+                                  sendEmail: !prev.sendEmail
+                                })),
+                                className: `w-10 h-6 p-1 rounded-full relative transition-colors duration-200 outline-none ${form.sendEmail ? "bg-indigo-500" : "bg-slate-200"}`,
+                                children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                  motion.div,
+                                  {
+                                    animate: { x: form.sendEmail ? 16 : 0 },
+                                    className: "w-4 h-4 bg-white rounded-full shadow-sm"
+                                  }
+                                )
+                              }
+                            )
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-white/50 p-3 rounded-2xl border border-slate-100 shadow-sm", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-bold text-slate-700 uppercase leading-none mb-1", children: "WhatsApp Notification" }),
+                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] text-slate-400 font-medium", children: "Direct alert to FA" })
+                            ] }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                              "button",
+                              {
+                                type: "button",
+                                onClick: () => setForm((prev) => ({
+                                  ...prev,
+                                  sendWhatsApp: !prev.sendWhatsApp
+                                })),
+                                className: `w-10 h-6 p-1 rounded-full relative transition-colors duration-200 outline-none ${form.sendWhatsApp ? "bg-green-500" : "bg-slate-200"}`,
+                                children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                  motion.div,
+                                  {
+                                    animate: { x: form.sendWhatsApp ? 16 : 0 },
+                                    className: "w-4 h-4 bg-white rounded-full shadow-sm"
+                                  }
+                                )
+                              }
+                            )
+                          ] })
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Lead Source (FM)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "leadSource",
+                              list: "leadSourceOptions",
+                              value: form.leadSource || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Freezing Amount (₹)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "number",
+                              name: "freezingAmount",
+                              value: form.freezingAmount || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm focus:ring-1 focus:ring-amber-400 outline-none text-sm",
+                              placeholder: "e.g. 30000"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Variant" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "variant",
+                              value: form.variant || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
+                              placeholder: "e.g. 4x Tuff Gloss"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Woodwork Amount (₹)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "number",
+                              name: "woodworkAmount",
+                              value: form.woodworkAmount || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-1", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Add ons Amount (₹)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              type: "number",
+                              name: "addOnsAmount",
+                              value: form.addOnsAmount || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm"
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "Quote Spreadsheet Link" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "input",
+                            {
+                              name: "quoteLink",
+                              value: form.quoteLink || "",
+                              onChange: handleChange,
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none text-sm",
+                              placeholder: "https://docs.google.com/..."
+                            }
+                          )
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-span-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-[10px] font-bold text-slate-400 uppercase mb-1", children: "NOTES (FM & PDI)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "textarea",
+                            {
+                              name: "freezingMailNote",
+                              value: form.freezingMailNote || "",
+                              onChange: handleChange,
+                              rows: "3",
+                              className: "w-full px-3 py-1.5 rounded-lg border border-slate-100 bg-white shadow-sm outline-none resize-none text-sm",
+                              placeholder: "Add instructions or specific requirements..."
+                            }
+                          )
+                        ] })
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6 pt-6 border-t border-amber-100", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-3", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "block text-xs font-bold text-slate-500 uppercase flex items-center gap-2", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 14, className: "text-amber-500" }),
+                              "Send Freezing Mail to:"
+                            ] }),
+                            form.recipients?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                              "button",
+                              {
+                                type: "button",
+                                onClick: () => setForm((prev) => ({
+                                  ...prev,
+                                  recipients: []
+                                })),
+                                className: "text-[10px] font-bold text-red-500 hover:text-red-600 transition-colors uppercase tracking-tight",
+                                children: [
+                                  "Clear All (",
+                                  form.recipients.length,
+                                  ")"
+                                ]
+                              }
+                            )
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(AnimatePresence, { children: form.recipients?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            motion.div,
+                            {
+                              initial: { opacity: 0, y: -10 },
+                              animate: { opacity: 1, y: 0 },
+                              exit: { opacity: 0, height: 0 },
+                              className: "flex flex-wrap gap-1.5 mb-4 p-2 bg-amber-50/50 rounded-2xl border border-amber-100/50",
+                              children: [...form.recipients].sort((a2, b) => {
+                                const nameA = employees.find((e3) => e3.email === a2)?.name || a2;
+                                const nameB = employees.find((e3) => e3.email === b)?.name || b;
+                                return nameA.localeCompare(nameB);
+                              }).map((email) => {
+                                const emp = employees.find(
+                                  (e3) => e3.email === email
+                                );
+                                return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                                  motion.div,
+                                  {
+                                    layout: true,
+                                    className: "flex items-center gap-1.5 px-2.5 py-1 bg-white border border-amber-200 text-amber-800 rounded-full text-[10px] font-bold shadow-sm",
+                                    children: [
+                                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: emp?.name || email }),
+                                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                        "button",
+                                        {
+                                          type: "button",
+                                          onClick: () => setForm((prev) => ({
+                                            ...prev,
+                                            recipients: prev.recipients.filter(
+                                              (e3) => e3 !== email
+                                            )
+                                          })),
+                                          className: "hover:text-red-500 transition-colors",
+                                          children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 12 })
+                                        }
+                                      )
+                                    ]
+                                  },
+                                  email
+                                );
+                              })
+                            }
+                          ) }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative group", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-amber-500 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 14 }) }),
                               /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                "input",
+                                {
+                                  type: "text",
+                                  placeholder: "Search recipients by name or email...",
+                                  value: searchTerm,
+                                  onChange: (e3) => setSearchTerm(e3.target.value),
+                                  className: "w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all shadow-sm"
+                                }
+                              )
+                            ] }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsxs(
                                 "button",
                                 {
                                   type: "button",
-                                  onClick: () => setForm((prev) => ({ ...prev, recipients: prev.recipients.filter((e3) => e3 !== email) })),
-                                  className: "hover:text-red-500 transition-colors",
-                                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 12 })
+                                  onClick: () => {
+                                    const superadmins = employees.filter(
+                                      (e3) => e3.role === "SUPER_ADMIN" && e3.status === "ACTIVE"
+                                    ).map((e3) => e3.email);
+                                    const current2 = form.recipients || [];
+                                    const missing = superadmins.filter(
+                                      (e3) => !current2.includes(e3)
+                                    );
+                                    if (missing.length === 0) {
+                                      setForm((prev) => ({
+                                        ...prev,
+                                        recipients: prev.recipients.filter(
+                                          (e3) => !superadmins.includes(e3)
+                                        )
+                                      }));
+                                    } else {
+                                      setForm((prev) => ({
+                                        ...prev,
+                                        recipients: [...current2, ...missing]
+                                      }));
+                                    }
+                                  },
+                                  className: "flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-700 transition-all",
+                                  children: [
+                                    /* @__PURE__ */ jsxRuntimeExports.jsx(UserCheck, { size: 12 }),
+                                    "Select All Superadmins"
+                                  ]
+                                }
+                              ),
+                              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                                "button",
+                                {
+                                  type: "button",
+                                  onClick: () => {
+                                    const architects = employees.filter(
+                                      (e3) => (e3.department === "FA" || e3.department === "LA") && e3.status === "ACTIVE"
+                                    ).map((e3) => e3.email);
+                                    const current2 = form.recipients || [];
+                                    const missing = architects.filter(
+                                      (e3) => !current2.includes(e3)
+                                    );
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      recipients: [...current2, ...missing]
+                                    }));
+                                  },
+                                  className: "flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-700 transition-all",
+                                  children: [
+                                    /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 12 }),
+                                    "Select all Architects"
+                                  ]
                                 }
                               )
-                            ]
-                          },
-                          email
-                        );
-                      })
-                    }
-                  ) }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative group", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400 group-focus-within:text-amber-500 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 14 }) }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(
-                        "input",
-                        {
-                          type: "text",
-                          placeholder: "Search recipients by name or email...",
-                          value: searchTerm,
-                          onChange: (e3) => setSearchTerm(e3.target.value),
-                          className: "w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all shadow-sm"
-                        }
-                      )
-                    ] }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                        "button",
-                        {
-                          type: "button",
-                          onClick: () => {
-                            const superadmins = employees.filter((e3) => e3.role === "SUPER_ADMIN" && e3.status === "ACTIVE").map((e3) => e3.email);
-                            const current2 = form.recipients || [];
-                            const missing = superadmins.filter((e3) => !current2.includes(e3));
-                            if (missing.length === 0) {
-                              setForm((prev) => ({ ...prev, recipients: prev.recipients.filter((e3) => !superadmins.includes(e3)) }));
-                            } else {
-                              setForm((prev) => ({ ...prev, recipients: [...current2, ...missing] }));
-                            }
-                          },
-                          className: "flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-700 transition-all",
-                          children: [
-                            /* @__PURE__ */ jsxRuntimeExports.jsx(UserCheck, { size: 12 }),
-                            "Select All Superadmins"
-                          ]
-                        }
-                      ),
-                      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                        "button",
-                        {
-                          type: "button",
-                          onClick: () => {
-                            const architects = employees.filter((e3) => (e3.department === "FA" || e3.department === "LA") && e3.status === "ACTIVE").map((e3) => e3.email);
-                            const current2 = form.recipients || [];
-                            const missing = architects.filter((e3) => !current2.includes(e3));
-                            setForm((prev) => ({ ...prev, recipients: [...current2, ...missing] }));
-                          },
-                          className: "flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-700 transition-all",
-                          children: [
-                            /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 12 }),
-                            "Select all Architects"
-                          ]
-                        }
-                      )
-                    ] })
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-4 border border-slate-100 rounded-2xl overflow-hidden bg-white/50 backdrop-blur-sm shadow-inner", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-height-[300px] overflow-y-auto no-scrollbar p-2 space-y-4", style: { maxHeight: "300px" }, children: [
-                    ["SUPER_ADMIN", "EMPLOYEE"].map((role) => {
-                      const roleFiltered = employees.filter(
-                        (e3) => e3.status === "ACTIVE" && e3.role === role && (e3.name.toLowerCase().includes(searchTerm.toLowerCase()) || e3.email.toLowerCase().includes(searchTerm.toLowerCase()))
-                      ).sort((a2, b) => a2.name.localeCompare(b.name));
-                      if (roleFiltered.length === 0) return null;
-                      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsxs("h4", { className: "px-2 text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2", children: [
-                          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-1 h-3 bg-slate-200 rounded-full" }),
-                          role === "SUPER_ADMIN" ? "Management / Super Admins" : "Employees & Staff"
-                        ] }),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5", children: roleFiltered.map((emp) => {
-                          const isSelected = (form.recipients || []).includes(emp.email);
-                          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                            "button",
+                            ] })
+                          ] }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-4 border border-slate-100 rounded-2xl overflow-hidden bg-white/50 backdrop-blur-sm shadow-inner", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "div",
                             {
-                              type: "button",
-                              onClick: () => {
-                                const current2 = form.recipients || [];
-                                const next = isSelected ? current2.filter((e3) => e3 !== emp.email) : [...current2, emp.email];
-                                setForm((prev) => ({ ...prev, recipients: next }));
-                              },
-                              className: `flex items-center gap-3 p-2 rounded-xl border text-left transition-all ${isSelected ? "bg-amber-50 border-amber-400 shadow-sm ring-1 ring-amber-100" : "bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm"}`,
+                              className: "max-height-[300px] overflow-y-auto no-scrollbar p-2 space-y-4",
+                              style: { maxHeight: "300px" },
                               children: [
-                                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ${isSelected ? "bg-amber-400 text-white" : "bg-slate-100 text-slate-500"}`, children: isSelected ? /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }) : emp.name.charAt(0) }),
-                                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
-                                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: `text-[11px] font-bold truncate ${isSelected ? "text-amber-900" : "text-slate-700"}`, children: emp.name }),
-                                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[9px] text-slate-400 truncate font-medium", children: emp.email })
-                                ] }),
-                                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${isSelected ? "border-amber-500 bg-amber-500" : "border-slate-200"}`, children: isSelected && /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 10, className: "text-white" }) })
+                                ["SUPER_ADMIN", "EMPLOYEE"].map((role) => {
+                                  const roleFiltered = employees.filter(
+                                    (e3) => e3.status === "ACTIVE" && e3.role === role && (e3.name.toLowerCase().includes(searchTerm.toLowerCase()) || e3.email.toLowerCase().includes(searchTerm.toLowerCase()))
+                                  ).sort((a2, b) => a2.name.localeCompare(b.name));
+                                  if (roleFiltered.length === 0) return null;
+                                  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1.5", children: [
+                                    /* @__PURE__ */ jsxRuntimeExports.jsxs("h4", { className: "px-2 text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2", children: [
+                                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-1 h-3 bg-slate-200 rounded-full" }),
+                                      role === "SUPER_ADMIN" ? "Management / Super Admins" : "Employees & Staff"
+                                    ] }),
+                                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5", children: roleFiltered.map((emp) => {
+                                      const isSelected = (form.recipients || []).includes(emp.email);
+                                      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                                        "button",
+                                        {
+                                          type: "button",
+                                          onClick: () => {
+                                            const current2 = form.recipients || [];
+                                            const next = isSelected ? current2.filter(
+                                              (e3) => e3 !== emp.email
+                                            ) : [...current2, emp.email];
+                                            setForm((prev) => ({
+                                              ...prev,
+                                              recipients: next
+                                            }));
+                                          },
+                                          className: `flex items-center gap-3 p-2 rounded-xl border text-left transition-all ${isSelected ? "bg-amber-50 border-amber-400 shadow-sm ring-1 ring-amber-100" : "bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm"}`,
+                                          children: [
+                                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                              "div",
+                                              {
+                                                className: `w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold ${isSelected ? "bg-amber-400 text-white" : "bg-slate-100 text-slate-500"}`,
+                                                children: isSelected ? /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }) : emp.name.charAt(0)
+                                              }
+                                            ),
+                                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                                              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                                "p",
+                                                {
+                                                  className: `text-[11px] font-bold truncate ${isSelected ? "text-amber-900" : "text-slate-700"}`,
+                                                  children: emp.name
+                                                }
+                                              ),
+                                              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[9px] text-slate-400 truncate font-medium", children: emp.email })
+                                            ] }),
+                                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                              "div",
+                                              {
+                                                className: `w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${isSelected ? "border-amber-500 bg-amber-500" : "border-slate-200"}`,
+                                                children: isSelected && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                                  Check,
+                                                  {
+                                                    size: 10,
+                                                    className: "text-white"
+                                                  }
+                                                )
+                                              }
+                                            )
+                                          ]
+                                        },
+                                        emp.id
+                                      );
+                                    }) })
+                                  ] }, role);
+                                }),
+                                employees.filter(
+                                  (e3) => e3.status === "ACTIVE" && (e3.name.toLowerCase().includes(searchTerm.toLowerCase()) || e3.email.toLowerCase().includes(searchTerm.toLowerCase()))
+                                ).length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-8 text-center text-slate-400", children: [
+                                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                    Users,
+                                    {
+                                      size: 32,
+                                      className: "mx-auto mb-2 opacity-20"
+                                    }
+                                  ),
+                                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-medium", children: [
+                                    'No results found for "',
+                                    searchTerm,
+                                    '"'
+                                  ] })
+                                ] })
+                              ]
+                            }
+                          ) })
+                        ] }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase mb-2", children: "Attachments (Files/Photos)" }),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "div",
+                            {
+                              className: "border-2 border-dashed border-slate-200 rounded-2xl p-6 bg-white hover:border-amber-400 hover:bg-amber-50/30 transition-all text-center group cursor-pointer relative",
+                              onClick: () => document.getElementById("project-attachments").click(),
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                  "input",
+                                  {
+                                    type: "file",
+                                    id: "project-attachments",
+                                    multiple: true,
+                                    hidden: true,
+                                    onChange: (e3) => {
+                                      const files = Array.from(e3.target.files);
+                                      setForm((prev) => ({
+                                        ...prev,
+                                        attachments: [
+                                          ...prev.attachments || [],
+                                          ...files
+                                        ]
+                                      }));
+                                    }
+                                  }
+                                ),
+                                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+                                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-amber-100 text-slate-400 group-hover:text-amber-600 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CloudUpload, { size: 24 }) }),
+                                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-bold text-slate-700", children: "Click to upload files" }),
+                                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-400", children: "PDFs, Images, Excel sheets supported" })
+                                  ] })
+                                ] })
+                              ]
+                            }
+                          ),
+                          form.attachments?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-3 flex flex-wrap gap-2", children: form.attachments.map((file, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "div",
+                            {
+                              className: "flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs shadow-sm",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "max-w-[150px] truncate", children: file.name }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                  "button",
+                                  {
+                                    type: "button",
+                                    onClick: (e3) => {
+                                      e3.stopPropagation();
+                                      setForm((prev) => ({
+                                        ...prev,
+                                        attachments: prev.attachments.filter(
+                                          (_2, i2) => i2 !== idx
+                                        )
+                                      }));
+                                    },
+                                    className: "text-red-500 hover:text-red-700",
+                                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 })
+                                  }
+                                )
                               ]
                             },
-                            emp.id
-                          );
-                        }) })
-                      ] }, role);
-                    }),
-                    employees.filter((e3) => e3.status === "ACTIVE" && (e3.name.toLowerCase().includes(searchTerm.toLowerCase()) || e3.email.toLowerCase().includes(searchTerm.toLowerCase()))).length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-8 text-center text-slate-400", children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 32, className: "mx-auto mb-2 opacity-20" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-medium", children: [
-                        'No results found for "',
-                        searchTerm,
-                        '"'
-                      ] })
-                    ] })
-                  ] }) })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase mb-2", children: "Attachments (Files/Photos)" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "div",
-                    {
-                      className: "border-2 border-dashed border-slate-200 rounded-2xl p-6 bg-white hover:border-amber-400 hover:bg-amber-50/30 transition-all text-center group cursor-pointer relative",
-                      onClick: () => document.getElementById("project-attachments").click(),
-                      children: [
+                            idx
+                          )) })
+                        ] })
+                      ] }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-4 border-t border-amber-100 italic", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-[10px] font-bold uppercase tracking-wider text-green-600 mb-2 flex items-center gap-2", children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-4 h-[1px] bg-green-200" }),
+                          " ",
+                          "WhatsApp Message to FA (Editable)"
+                        ] }),
                         /* @__PURE__ */ jsxRuntimeExports.jsx(
-                          "input",
+                          "textarea",
                           {
-                            type: "file",
-                            id: "project-attachments",
-                            multiple: true,
-                            hidden: true,
-                            onChange: (e3) => {
-                              const files = Array.from(e3.target.files);
-                              setForm((prev) => ({ ...prev, attachments: [...prev.attachments || [], ...files] }));
-                            }
+                            name: "whatsappMessage",
+                            value: form.whatsappMessage || "",
+                            onChange: handleChange,
+                            rows: "12",
+                            className: "w-full px-3 py-2 rounded-xl border border-slate-200 bg-white shadow-inner text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-green-400 transition-all resize-none",
+                            placeholder: "Message to FA..."
                           }
                         ),
-                        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
-                          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-amber-100 text-slate-400 group-hover:text-amber-600 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CloudUpload, { size: 24 }) }),
-                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-bold text-slate-700", children: "Click to upload files" }),
-                            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-400", children: "PDFs, Images, Excel sheets supported" })
-                          ] })
-                        ] })
-                      ]
-                    }
-                  ),
-                  form.attachments?.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-3 flex flex-wrap gap-2", children: form.attachments.map((file, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs shadow-sm", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "max-w-[150px] truncate", children: file.name }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "button",
-                      {
-                        type: "button",
-                        onClick: (e3) => {
-                          e3.stopPropagation();
-                          setForm((prev) => ({ ...prev, attachments: prev.attachments.filter((_2, i2) => i2 !== idx) }));
-                        },
-                        className: "text-red-500 hover:text-red-700",
-                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 })
-                      }
-                    )
-                  ] }, idx)) })
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-4 border-t border-amber-100 italic", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-[10px] font-bold uppercase tracking-wider text-green-600 mb-2 flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-4 h-[1px] bg-green-200" }),
-                  " WhatsApp Message to FA (Editable)"
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "textarea",
-                  {
-                    name: "whatsappMessage",
-                    value: form.whatsappMessage || "",
-                    onChange: handleChange,
-                    rows: "12",
-                    className: "w-full px-3 py-2 rounded-xl border border-slate-200 bg-white shadow-inner text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-green-400 transition-all resize-none",
-                    placeholder: "Message to FA..."
-                  }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[9px] text-slate-400 mt-1", children: "This message will be sent automatically to the FA on creation." })
-              ] })
-            ] })
-          ] }) }) }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[9px] text-slate-400 mt-1", children: isEditing ? "You can update this message and resend notifications while editing." : "This message will be sent automatically to the FA on creation." })
+                      ] })
+                    ] })
+                  ]
+                }
+              )
+            }
+          ) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-6 border-t border-slate-100 bg-white shadow-[0_-4px_10px_rgba(0,0,0,0.02)] flex items-center justify-end gap-3 z-10", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "button",
@@ -31770,6 +31942,17 @@ function SSF_load_table(tbl) {
 function make_ssf() {
   table_fmt = SSF_init_table();
 }
+var SSF = {
+  format: SSF_format,
+  load: SSF_load,
+  _table: table_fmt,
+  load_table: SSF_load_table,
+  parse_date_code: SSF_parse_date_code,
+  is_date: fmt_is_date,
+  get_table: function get_table() {
+    return SSF._table = table_fmt;
+  }
+};
 var SSFImplicit = {
   "5": '"$"#,##0_);\\("$"#,##0\\)',
   "6": '"$"#,##0_);[Red]\\("$"#,##0\\)',
@@ -61641,6 +61824,38 @@ var utils = {
     SHEET_VERY_HIDDEN: 2
   }
 };
+const padDatePart$1 = (value) => String(value).padStart(2, "0");
+const formatDateForImport = (date2) => {
+  if (!(date2 instanceof Date) || Number.isNaN(date2.getTime())) return "";
+  return `${date2.getFullYear()}-${padDatePart$1(date2.getMonth() + 1)}-${padDatePart$1(date2.getDate())}`;
+};
+const normalizeImportedDate = (value) => {
+  if (value instanceof Date) {
+    return formatDateForImport(value);
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    const parsed = SSF.parse_date_code(value);
+    if (parsed) {
+      return `${parsed.y}-${padDatePart$1(parsed.m)}-${padDatePart$1(parsed.d)}`;
+    }
+  }
+  if (typeof value !== "string") {
+    return value === null || value === void 0 ? "" : String(value).trim();
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const slashMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (slashMatch) {
+    const [, day, month, year] = slashMatch;
+    return `${year}-${padDatePart$1(month)}-${padDatePart$1(day)}`;
+  }
+  const dashMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (dashMatch) {
+    const [, year, month, day] = dashMatch;
+    return `${year}-${padDatePart$1(month)}-${padDatePart$1(day)}`;
+  }
+  return trimmed;
+};
 const BulkProjectImport = ({ onClose, onSuccess }) => {
   const [file, setFile] = reactExports.useState(null);
   const [previewData, setPreviewData] = reactExports.useState([]);
@@ -61662,7 +61877,12 @@ const BulkProjectImport = ({ onClose, onSuccess }) => {
     reader.onload = (e3) => {
       try {
         const data = new Uint8Array(e3.target.result);
-        const workbook = readSync(data, { type: "array" });
+        const workbook = readSync(data, {
+          type: "array",
+          cellDates: true,
+          cellNF: false,
+          cellText: false
+        });
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         const jsonData = utils.sheet_to_json(worksheet, { defval: "" });
@@ -61722,9 +61942,9 @@ const BulkProjectImport = ({ onClose, onSuccess }) => {
         laId: getVal(row, "laId", "LA", "Layout Assistant"),
         latitude: getVal(row, "latitude", "Lat"),
         longitude: getVal(row, "longitude", "Lng"),
-        startDate: getVal(row, "startDate", "Start Date"),
-        deadline: getVal(row, "deadline", "End Date"),
-        handoverDate: getVal(row, "handoverDate", "Handover"),
+        startDate: normalizeImportedDate(row.startDate ?? row["Start Date"]),
+        deadline: normalizeImportedDate(row.deadline ?? row["End Date"]),
+        handoverDate: normalizeImportedDate(row.handoverDate ?? row.Handover),
         handingOverMonth: getVal(row, "handingOverMonth", "Month"),
         handingOverYear: getVal(row, "handingOverYear", "Year"),
         timelineDuration: getVal(row, "timelineDuration", "Duration"),
@@ -61764,6 +61984,7 @@ const BulkProjectImport = ({ onClose, onSuccess }) => {
       }
       console.log("[BulkImport] Sending Payload:", rowsToSend);
       const res = await api.post("/projects/bulk", rowsToSend);
+      console.log(res);
       console.log("[BulkImport] Server Full Response:", res);
       console.log("[BulkImport] Server Data:", res.data);
       setResults(res.data);
@@ -61965,10 +62186,8 @@ const BulkProjectImport = ({ onClose, onSuccess }) => {
                       row.spouseName
                     ] })
                   ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { className: "px-5 py-4", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-slate-600 font-medium", children: row.clientEmail }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-slate-400", children: row.clientPhone })
-                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-5 py-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-slate-600 font-medium", children: row.clientEmail }) }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-5 py-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-slate-400", children: row.clientPhone }) }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-5 py-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-bold text-slate-800 italic", children: [
                     "₹",
                     row.budget || "0"
@@ -62051,6 +62270,7 @@ const emptyProject = {
   billingAddress: "",
   billingPhone: "",
   gstin: "",
+  googleMapsLink: "",
   startDate: "",
   deadline: "",
   cpNumber: "",
@@ -62078,6 +62298,25 @@ const emptyProject = {
   sendEmail: true,
   sendWhatsApp: true
 };
+const buildProjectFormData = (project2) => {
+  const formData = new FormData();
+  Object.keys(project2).forEach((key) => {
+    if (key === "attachments") {
+      (project2.attachments || []).forEach((file) => {
+        formData.append("attachments", file);
+      });
+      return;
+    }
+    if (key === "recipients") {
+      formData.append("recipients", JSON.stringify(project2.recipients || []));
+      return;
+    }
+    if (project2[key] !== void 0 && project2[key] !== null) {
+      formData.append(key, project2[key]);
+    }
+  });
+  return formData;
+};
 const Projects$2 = () => {
   const { projects, addProject, updateProject, refreshData, loading } = useApp();
   const [searchParams] = useSearchParams();
@@ -62087,6 +62326,7 @@ const Projects$2 = () => {
   const [editingId, setEditingId] = reactExports.useState(null);
   const [form, setForm] = reactExports.useState(emptyProject);
   const [bulkImportOpen, setBulkImportOpen] = reactExports.useState(false);
+  const [refreshKey, setRefreshKey] = reactExports.useState(0);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   (user.role || "").toUpperCase() === "MANAGER";
   const filtered = projects.filter(
@@ -62112,7 +62352,7 @@ const Projects$2 = () => {
     setEditingId(p2.id);
     setDrawerOpen(true);
   };
-  const handleSubmit = (formData) => {
+  const handleSubmit = async (formData) => {
     if (!formData.name || !formData.clientFirstName || !formData.clientLastName || !formData.startDate || !formData.clientPhone || !formData.clientEmail) {
       alert("Please fill in all required fields marked with *");
       return;
@@ -62159,7 +62399,13 @@ const Projects$2 = () => {
       delete secureForm.clientPassword;
     }
     if (editingId) {
-      updateProject(editingId, secureForm);
+      const hasAttachments = secureForm.attachments?.length > 0;
+      const hasRecipients = secureForm.recipients?.length > 0;
+      if (hasAttachments || hasRecipients) {
+        updateProject(editingId, buildProjectFormData(secureForm));
+      } else {
+        updateProject(editingId, secureForm);
+      }
     } else {
       if (!secureForm.clientPassword) {
         alert("Client Password is required for new projects.");
@@ -62168,19 +62414,7 @@ const Projects$2 = () => {
       const hasAttachments = secureForm.attachments?.length > 0;
       const hasRecipients = secureForm.recipients?.length > 0;
       if (hasAttachments || hasRecipients) {
-        const formData2 = new FormData();
-        Object.keys(secureForm).forEach((key) => {
-          if (key === "attachments") {
-            secureForm.attachments.forEach((file) => {
-              formData2.append("attachments", file);
-            });
-          } else if (key === "recipients") {
-            formData2.append("recipients", JSON.stringify(secureForm.recipients));
-          } else if (secureForm[key] !== void 0 && secureForm[key] !== null) {
-            formData2.append(key, secureForm[key]);
-          }
-        });
-        addProject(formData2);
+        addProject(buildProjectFormData(secureForm));
       } else {
         addProject(secureForm);
       }
@@ -72257,14 +72491,8 @@ const STAGES = {
     "Production Payment",
     "Approval of Finalized Designs"
   ],
-  "Production": [
-    "Factory Production",
-    "Quality Check Process"
-  ],
-  "Installation": [
-    "Installation Work",
-    "Completion Certificate"
-  ]
+  Production: ["Factory Production", "Quality Check Process"],
+  Installation: ["Installation Work", "Completion Certificate"]
 };
 const emptyTask = {
   title: "",
@@ -72279,14 +72507,42 @@ const emptyTask = {
   // Added stage
   description: ""
 };
+const allowedRoles$1 = [
+  "EMPLOYEE",
+  // Standard Employee
+  "SITE_SUPERVISOR",
+  // For AE (Application Engineer)
+  "CLIENT_RELATIONSHIP_EXECUTIVE",
+  // For CRE
+  "BUSINESS_HEAD",
+  // For BH
+  "LEAD_OPERATION",
+  // For Lead Op
+  "FA",
+  // Feasibility Architect allowedRoles(assuming role name)
+  "LA"
+  // Loading Architect (assuming role name)
+];
 const Tasks$1 = () => {
-  const { tasks, projects, employees, addTask, updateTask, refreshData, loading } = useApp();
+  const {
+    tasks,
+    projects,
+    employees,
+    addTask,
+    updateTask,
+    refreshData,
+    loading
+  } = useApp();
   const [searchParams] = useSearchParams();
-  const [search, setSearch] = reactExports.useState(searchParams.get("q") || "");
+  const [projectSearch, setProjectSearch] = reactExports.useState(searchParams.get("q") || "");
+  const [taskSearch, setTaskSearch] = reactExports.useState("");
   const [modalOpen, setModalOpen] = reactExports.useState(false);
   const [editingId, setEditingId] = reactExports.useState(null);
   const [form, setForm] = reactExports.useState(emptyTask);
   const [selectedProject, setSelectedProject] = reactExports.useState(null);
+  const assignableEmployees = employees.filter(
+    (emp) => allowedRoles$1.includes((emp.role || "").toUpperCase())
+  );
   reactExports.useEffect(() => {
     if (form.title === "Factory Production" && form.projectId) {
       const project2 = projects.find((p2) => p2.id === form.projectId);
@@ -72313,8 +72569,12 @@ const Tasks$1 = () => {
   const projectMetrics = reactExports.useMemo(() => {
     return projects.map((project2) => {
       const projectTasks = tasksOnly.filter((t2) => t2.projectId === project2.id);
-      const completed2 = projectTasks.filter((t2) => (t2.status || "").toUpperCase() === "COMPLETED").length;
-      const pending = projectTasks.filter((t2) => (t2.status || "").toUpperCase() === "PENDING").length;
+      const completed2 = projectTasks.filter(
+        (t2) => (t2.status || "").toUpperCase() === "COMPLETED"
+      ).length;
+      const pending = projectTasks.filter(
+        (t2) => (t2.status || "").toUpperCase() === "PENDING"
+      ).length;
       const overdue = projectTasks.filter((t2) => isTaskOverdue(t2)).length;
       return {
         ...project2,
@@ -72329,18 +72589,20 @@ const Tasks$1 = () => {
   const filteredTasks = reactExports.useMemo(() => {
     let scopedTasks = tasksOnly;
     if (selectedProject) {
-      scopedTasks = scopedTasks.filter((t2) => t2.projectId === selectedProject.id);
+      scopedTasks = scopedTasks.filter(
+        (t2) => t2.projectId === selectedProject.id
+      );
     }
-    if (search) {
+    if (taskSearch) {
       scopedTasks = scopedTasks.filter((t2) => {
         const project2 = projects.find((p2) => p2.id === t2.projectId);
         const emp = employees.find((e3) => e3.id === t2.employeeId);
         const target = (t2.title + (project2?.name || "") + (emp?.name || "") + (t2.id || "") + (t2.description || "") + (t2.status || "")).toLowerCase();
-        return target.includes(search.toLowerCase());
+        return target.includes(taskSearch.toLowerCase());
       });
     }
     return scopedTasks;
-  }, [tasksOnly, selectedProject, search, projects, employees]);
+  }, [tasksOnly, selectedProject, taskSearch, projects, employees]);
   const openCreate = () => {
     setForm(emptyTask);
     if (selectedProject) {
@@ -72350,7 +72612,13 @@ const Tasks$1 = () => {
     setModalOpen(true);
   };
   const openEdit = (task2) => {
-    setForm(task2);
+    setForm({
+      ...emptyTask,
+      ...task2,
+      startDate: task2.startDate ? task2.startDate.split("T")[0] : "",
+      dueDate: task2.dueDate ? task2.dueDate.split("T")[0] : "",
+      priority: task2.priority ? task2.priority.charAt(0).toUpperCase() + task2.priority.slice(1).toLowerCase() : "Medium"
+    });
     setEditingId(task2.id);
     setModalOpen(true);
   };
@@ -72379,15 +72647,17 @@ const Tasks$1 = () => {
     ];
     const payload = {};
     allowedFields.forEach((key) => {
-      if (form[key] !== void 0 && form[key] !== null && form[key] !== "") {
+      if (form[key] !== void 0 && form[key] !== null) {
         payload[key] = form[key];
       }
     });
-    if (payload.startDate) payload.startDate = new Date(payload.startDate).toISOString();
-    if (payload.dueDate) payload.dueDate = new Date(payload.dueDate).toISOString();
+    if (payload.startDate)
+      payload.startDate = new Date(payload.startDate).toISOString();
+    if (payload.dueDate)
+      payload.dueDate = new Date(payload.dueDate).toISOString();
     payload.priority = (payload.priority || "MEDIUM").toUpperCase();
-    payload.status = (payload.status || "PENDING").toUpperCase();
     if (!payload.stage) payload.stage = null;
+    if (payload.status) payload.status = payload.status.toUpperCase();
     if (editingId) updateTask(editingId, payload);
     else addTask(payload);
     const emp = employees.find((e22) => e22.id === form.employeeId);
@@ -72396,6 +72666,13 @@ const Tasks$1 = () => {
     }
     setModalOpen(false);
   };
+  const filteredProjects = reactExports.useMemo(() => {
+    return projectMetrics.filter((p2) => {
+      if (!projectSearch.trim()) return true;
+      const q = projectSearch.toLowerCase();
+      return (p2.name || "").toLowerCase().includes(q) || (p2.clientFirstName || "").toLowerCase().includes(q) || (p2.clientLastName || "").toLowerCase().includes(q) || (p2.projectCode || "").toLowerCase().includes(q) || (p2.clientEmail || "").toLowerCase().includes(q) || (p2.location || "").toLowerCase().includes(q) || (p2.clientPhone || "").includes(projectSearch);
+    });
+  }, [projectMetrics, projectSearch]);
   const getStatus = (t2) => {
     if ((t2.status || "").toUpperCase() === "COMPLETED") return "COMPLETED";
     if (isTaskOverdue(t2)) return "Overdue";
@@ -72429,47 +72706,82 @@ const Tasks$1 = () => {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", children: projectMetrics.map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        onClick: () => setSelectedProject(p2),
-        className: "group bg-white rounded-2xl p-6 border border-slate-100 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-100 transition-all cursor-pointer relative overflow-hidden",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between items-start mb-4", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-3 bg-indigo-50 rounded-xl group-hover:bg-indigo-600 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Folder$1, { className: "w-6 h-6 text-indigo-600 group-hover:text-white" }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `px-3 py-1 rounded-lg text-xs font-bold ${p2.overdueCount > 0 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}`, children: p2.overdueCount > 0 ? `${p2.overdueCount} Overdue` : "On Track" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-bold text-slate-800 mb-1 line-clamp-1", children: p2.name }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-slate-500 font-medium mb-6 flex items-center gap-1", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 12 }),
-            " ",
-            p2.location || "No Location"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-3 gap-2 mb-4", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-slate-50 rounded-lg p-2 text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-slate-800", children: p2.taskCount }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-slate-400", children: "Total" })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white p-2 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-1", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { className: "absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "text",
+            placeholder: "Search by name, code, client phone, email, or location...",
+            value: projectSearch,
+            onChange: (e3) => setProjectSearch(e3.target.value),
+            className: "w-full pl-10 pr-4 py-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-indigo-100 transition-all text-sm font-medium"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 font-bold text-sm hover:bg-slate-50 flex items-center gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Funnel, { size: 16 }),
+        " Filters"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", children: [
+      filteredProjects.map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          onClick: () => {
+            setSelectedProject(p2);
+            setTaskSearch("");
+          },
+          className: "group bg-white rounded-2xl p-6 border border-slate-100 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-100 transition-all cursor-pointer relative overflow-hidden",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between items-start mb-4", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-3 bg-indigo-50 rounded-xl group-hover:bg-indigo-600 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Folder$1, { className: "w-6 h-6 text-indigo-600 group-hover:text-white" }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: `px-3 py-1 rounded-lg text-xs font-bold ${p2.overdueCount > 0 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}`,
+                  children: p2.overdueCount > 0 ? `${p2.overdueCount} Overdue` : "On Track"
+                }
+              )
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-orange-50 rounded-lg p-2 text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-orange-600", children: p2.pendingCount }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-orange-400", children: "Pending" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-bold text-slate-800 mb-1 line-clamp-1", children: p2.name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-slate-500 font-medium mb-6 flex items-center gap-1", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 12 }),
+              " ",
+              p2.location || "No Location"
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-emerald-50 rounded-lg p-2 text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-emerald-600", children: p2.completedCount }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-emerald-400", children: "Done" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full bg-slate-100 rounded-full h-1.5 overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "div",
-            {
-              className: "bg-indigo-500 h-full rounded-full transition-all duration-500",
-              style: { width: `${p2.progress}%` }
-            }
-          ) })
-        ]
-      },
-      p2.id
-    )) })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-3 gap-2 mb-4", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-slate-50 rounded-lg p-2 text-center", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-slate-800", children: p2.taskCount }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-slate-400", children: "Total" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-orange-50 rounded-lg p-2 text-center", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-orange-600", children: p2.pendingCount }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-orange-400", children: "Pending" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-emerald-50 rounded-lg p-2 text-center", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-lg font-black text-emerald-600", children: p2.completedCount }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-[10px] uppercase font-bold text-emerald-400", children: "Done" })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full bg-slate-100 rounded-full h-1.5 overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "div",
+              {
+                className: "bg-indigo-500 h-full rounded-full transition-all duration-500",
+                style: { width: `${p2.progress}%` }
+              }
+            ) })
+          ]
+        },
+        p2.id
+      )),
+      filteredProjects.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "py-20 text-center", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Folder$1, { className: "mx-auto w-10 h-10 text-slate-300 mb-3" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-semibold text-slate-700", children: "No projects found" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500", children: "Try another search keyword." })
+      ] })
+    ] })
   ] });
   const renderTaskList = () => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 animate-fade-in", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3", children: [
@@ -72487,7 +72799,8 @@ const Tasks$1 = () => {
             selectedProject.name,
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-slate-300", children: "/" }),
-            " Tasks"
+            " ",
+            "Tasks"
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-slate-500", children: selectedProject.location })
         ] })
@@ -72522,14 +72835,16 @@ const Tasks$1 = () => {
             type: "text",
             placeholder: "Search tasks...",
             className: "w-full border border-slate-200 rounded-xl pl-4 pr-10 py-2 text-sm focus:border-indigo-500 outline-none transition-all",
-            value: search,
-            onChange: (e3) => setSearch(e3.target.value)
+            value: taskSearch,
+            onChange: (e3) => setTaskSearch(e3.target.value)
           }
         ) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-slate-500 font-medium", children: [
-          "Showing ",
+          "Showing",
+          " ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-bold text-slate-800", children: filteredTasks.length }),
-          " tasks"
+          " ",
+          "tasks"
         ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-x-auto rounded-xl border border-slate-100", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-[760px]", children: [
@@ -72552,7 +72867,7 @@ const Tasks$1 = () => {
             {
               className: "grid grid-cols-[80px_2fr_1.5fr_1.5fr_1.5fr_1fr_1fr_1fr_120px] items-center border-b last:border-0 px-4 py-4 text-xs hover:bg-slate-50/80 transition-colors",
               children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[10px] text-slate-300 font-medium", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-[14px] text-slate-600 font-medium", children: [
                   "#",
                   t2.id.slice(0, 6)
                 ] }),
@@ -72623,158 +72938,187 @@ const Tasks$1 = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Folder$1, { className: "w-10 h-10 text-slate-200" }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-slate-800 font-bold", children: "No tasks found" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-400 text-sm max-w-xs mx-auto mt-1", children: "We couldn't find any tasks matching your current filters or in this project." }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: openCreate, className: "mt-6 text-indigo-600 text-sm font-bold hover:text-indigo-700 transition-colors flex items-center gap-2 mx-auto", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 16 }),
-          " Create New Task"
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            onClick: openCreate,
+            className: "mt-6 text-indigo-600 text-sm font-bold hover:text-indigo-700 transition-colors flex items-center gap-2 mx-auto",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 16 }),
+              " Create New Task"
+            ]
+          }
+        )
       ] })
     ] })
   ] });
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-full pb-10", children: [
     selectedProject ? renderTaskList() : renderProjectGrid(),
     modalOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fixed inset-0 z-[150] flex items-center justify-center p-4", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-fade-in", onClick: () => setModalOpen(false) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          className: "absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-fade-in",
+          onClick: () => setModalOpen(false)
+        }
+      ),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-zoom-in relative z-10 flex flex-col border border-slate-100", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-xl font-bold text-slate-800", children: editingId ? "Edit Task" : "Create New Task" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => setModalOpen(false), className: "p-2 hover:bg-slate-200 rounded-full transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 20, className: "text-slate-400" }) })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              onClick: () => setModalOpen(false),
+              className: "p-2 hover:bg-slate-200 rounded-full transition-colors",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 20, className: "text-slate-400" })
+            }
+          )
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-6 overflow-y-auto max-h-[75vh]", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { id: "task-form", onSubmit: handleSubmit, className: "space-y-5", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Project*" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "select",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
-                  value: form.projectId,
-                  onChange: (e3) => setForm({ ...form, projectId: e3.target.value }),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Project --" }),
-                    projects.map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: p2.id, children: p2.name }, p2.id))
-                  ]
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Assign To*" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "select",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
-                  value: form.employeeId,
-                  onChange: (e3) => setForm({ ...form, employeeId: e3.target.value }),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Employee --" }),
-                    employees.map((emp) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: emp.id, children: emp.name }, emp.id))
-                  ]
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Entry Type" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "select",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
-                  value: form.type,
-                  onChange: (e3) => setForm({ ...form, type: e3.target.value }),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "TASK", children: "Standard Task" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "ISSUE", children: "Internal Issue" })
-                  ]
-                }
-              )
-            ] }),
-            form.type === "TASK" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Project Stage" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "select",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
-                  value: form.stage || "",
-                  onChange: (e3) => setForm({ ...form, stage: e3.target.value, title: "" }),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Stage --" }),
-                    Object.keys(STAGES).map((stage) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: stage, children: stage }, stage))
-                  ]
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "md:col-span-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Task Title*" }),
-              form.type === "TASK" && form.stage && STAGES[form.stage] ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "select",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none font-bold text-slate-700",
-                  value: form.title,
-                  onChange: (e3) => setForm({ ...form, title: e3.target.value }),
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Predefined Title --" }),
-                    STAGES[form.stage].map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: t2, children: t2 }, t2))
-                  ]
-                }
-              ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
-                  value: form.title,
-                  onChange: (e3) => setForm({ ...form, title: e3.target.value }),
-                  placeholder: form.type === "TASK" ? "Enter title or select stage..." : "e.g. Special Fix Required"
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Start Date" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  type: "date",
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none",
-                  value: form.startDate,
-                  onChange: (e3) => setForm({ ...form, startDate: e3.target.value })
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Due Date" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  type: "date",
-                  className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none font-bold text-rose-600",
-                  value: form.dueDate,
-                  onChange: (e3) => setForm({ ...form, dueDate: e3.target.value })
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Priority" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: ["Low", "Medium", "High"].map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => setForm({ ...form, priority: p2 }),
-                  className: `flex-1 py-2 text-xs font-bold rounded-lg border transition-all ${form.priority === p2 ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-200 text-slate-500 hover:border-indigo-200"}`,
-                  children: p2
-                },
-                p2
-              )) })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Description" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "textarea",
-              {
-                className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none h-24 resize-none",
-                value: form.description,
-                onChange: (e3) => setForm({ ...form, description: e3.target.value }),
-                placeholder: "Describe the task details..."
-              }
-            )
-          ] })
-        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-6 overflow-y-auto max-h-[75vh]", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "form",
+          {
+            id: "task-form",
+            onSubmit: handleSubmit,
+            className: "space-y-5",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Project*" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "select",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed",
+                      value: form.projectId,
+                      onChange: (e3) => setForm({ ...form, projectId: e3.target.value }),
+                      disabled: !!selectedProject,
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Project --" }),
+                        projects.map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: p2.id, children: p2.name }, p2.id))
+                      ]
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Assign To*" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "select",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
+                      value: form.employeeId,
+                      onChange: (e3) => setForm({ ...form, employeeId: e3.target.value }),
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Employee --" }),
+                        assignableEmployees.map((emp) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: emp.id, children: emp.name }, emp.id))
+                      ]
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Entry Type" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "select",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
+                      value: form.type,
+                      onChange: (e3) => setForm({ ...form, type: e3.target.value }),
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "TASK", children: "Standard Task" }),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "ISSUE", children: "Internal Issue" })
+                      ]
+                    }
+                  )
+                ] }),
+                form.type === "TASK" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Project Stage" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "select",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
+                      value: form.stage || "",
+                      onChange: (e3) => setForm({ ...form, stage: e3.target.value, title: "" }),
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Stage --" }),
+                        Object.keys(STAGES).map((stage) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: stage, children: stage }, stage))
+                      ]
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "md:col-span-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Task Title*" }),
+                  form.type === "TASK" && form.stage && STAGES[form.stage] ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "select",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none font-bold text-slate-700",
+                      value: form.title,
+                      onChange: (e3) => setForm({ ...form, title: e3.target.value }),
+                      children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "-- Select Predefined Title --" }),
+                        STAGES[form.stage].map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: t2, children: t2 }, t2))
+                      ]
+                    }
+                  ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "input",
+                    {
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none",
+                      value: form.title,
+                      onChange: (e3) => setForm({ ...form, title: e3.target.value }),
+                      placeholder: form.type === "TASK" ? "Enter title or select stage..." : "e.g. Special Fix Required"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Start Date" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "input",
+                    {
+                      type: "date",
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none",
+                      value: form.startDate,
+                      onChange: (e3) => setForm({ ...form, startDate: e3.target.value })
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Due Date" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "input",
+                    {
+                      type: "date",
+                      className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none font-bold text-rose-600",
+                      value: form.dueDate,
+                      onChange: (e3) => setForm({ ...form, dueDate: e3.target.value })
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Priority" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2", children: ["Low", "Medium", "High"].map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => setForm({ ...form, priority: p2 }),
+                      className: `flex-1 py-2 text-xs font-bold rounded-lg border transition-all ${form.priority === p2 ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-200 text-slate-500 hover:border-indigo-200"}`,
+                      children: p2
+                    },
+                    p2
+                  )) })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5", children: "Description" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "textarea",
+                  {
+                    className: "w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-500 transition-all outline-none h-24 resize-none",
+                    value: form.description,
+                    onChange: (e3) => setForm({ ...form, description: e3.target.value }),
+                    placeholder: "Describe the task details..."
+                  }
+                )
+              ] })
+            ]
+          }
+        ) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
@@ -72827,13 +73171,28 @@ const Tasks$1 = () => {
         const isImage = imageUrl?.match(/\.(jpeg|jpg|png|gif|webp)$/i);
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           !isImage ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-white text-center p-6", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Folder$1, { size: 48, className: "mx-auto mb-4 text-slate-400" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              Folder$1,
+              {
+                size: 48,
+                className: "mx-auto mb-4 text-slate-400"
+              }
+            ),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg font-bold mb-2", children: "File Attachment" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-slate-400 mb-6 break-all", children: imageUrl }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: fullUrl, target: "_blank", rel: "noreferrer", className: "px-6 py-3 bg-indigo-600 rounded-xl font-bold hover:bg-indigo-500 transition-all flex items-center gap-2 mx-auto w-fit", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 18 }),
-              " Download / View File"
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "a",
+              {
+                href: fullUrl,
+                target: "_blank",
+                rel: "noreferrer",
+                className: "px-6 py-3 bg-indigo-600 rounded-xl font-bold hover:bg-indigo-500 transition-all flex items-center gap-2 mx-auto w-fit",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 18 }),
+                  " Download / View File"
+                ]
+              }
+            )
           ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
             "img",
             {
@@ -72860,7 +73219,12 @@ const Tasks$1 = () => {
               {
                 onClick: (e3) => {
                   e3.stopPropagation();
-                  setEvidenceIndex((prev) => Math.min(viewingTask.evidence.length - 1, prev + 1));
+                  setEvidenceIndex(
+                    (prev) => Math.min(
+                      viewingTask.evidence.length - 1,
+                      prev + 1
+                    )
+                  );
                 },
                 disabled: evidenceIndex === viewingTask.evidence.length - 1,
                 className: "pointer-events-auto bg-black/50 text-white p-3 rounded-full hover:bg-black/80 disabled:opacity-30 transition-all",
@@ -72906,14 +73270,25 @@ const Tasks$1 = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1", children: viewingTask.evidence && viewingTask.evidence.length > 0 && viewingTask.evidence[evidenceIndex]?.latitude != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-40 rounded-2xl overflow-hidden border border-slate-200 relative", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
           MapContainer,
           {
-            center: [viewingTask.evidence[evidenceIndex].latitude, viewingTask.evidence[evidenceIndex].longitude],
+            center: [
+              viewingTask.evidence[evidenceIndex].latitude,
+              viewingTask.evidence[evidenceIndex].longitude
+            ],
             zoom: 15,
             style: { height: "100%", width: "100%" },
             dragging: false,
             zoomControl: false,
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(TileLayer, { url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Marker, { position: [viewingTask.evidence[evidenceIndex].latitude, viewingTask.evidence[evidenceIndex].longitude] })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Marker,
+                {
+                  position: [
+                    viewingTask.evidence[evidenceIndex].latitude,
+                    viewingTask.evidence[evidenceIndex].longitude
+                  ]
+                }
+              )
             ]
           },
           evidenceIndex
@@ -73002,6 +73377,7 @@ const IssueStats = ({ issues }) => {
 };
 const IssueDrawer = ({ isOpen, onClose, initialData, isEditing, onSubmit, projects, employees, onDelete }) => {
   const [formData, setFormData] = reactExports.useState(initialData);
+  const isHelpdeskLinkedIssue = Boolean(formData?.ticket?.id);
   reactExports.useEffect(() => {
     setFormData(initialData);
   }, [initialData, isOpen]);
@@ -73158,9 +73534,9 @@ const IssueDrawer = ({ isOpen, onClose, initialData, isEditing, onSubmit, projec
                     onChange: handleChange,
                     className: "w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium text-slate-700",
                     children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Low", children: "Low" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Medium", children: "Medium" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "High", children: "High" })
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "LOW", children: "Low" }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "MEDIUM", children: "Medium" }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "HIGH", children: "High" })
                     ]
                   }
                 )
@@ -73180,7 +73556,6 @@ const IssueDrawer = ({ isOpen, onClose, initialData, isEditing, onSubmit, projec
                     children: [
                       /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Pending", children: "Pending" }),
                       /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "In Progress", children: "In Progress" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Resolved", children: "Resolved" }),
                       /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Completed", children: "Completed" })
                     ]
                   }
@@ -73203,22 +73578,28 @@ const IssueDrawer = ({ isOpen, onClose, initialData, isEditing, onSubmit, projec
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-6 border-t border-slate-100 bg-slate-50 flex items-center justify-between sticky bottom-0", children: [
-            isEditing && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  if (window.confirm("Are you sure you want to delete this issue?")) {
-                    onDelete && onDelete(formData.id);
-                  }
-                },
-                className: "px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50 flex items-center gap-2 transition-colors",
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 16 }),
-                  " Delete"
-                ]
-              }
-            ),
+            isEditing && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  disabled: isHelpdeskLinkedIssue,
+                  onClick: () => {
+                    if (isHelpdeskLinkedIssue) return;
+                    if (window.confirm("Are you sure you want to delete this issue?")) {
+                      onDelete && onDelete(formData.id);
+                    }
+                  },
+                  className: `px-4 py-2.5 rounded-xl border font-bold text-sm flex items-center gap-2 transition-colors ${isHelpdeskLinkedIssue ? "border-slate-200 text-slate-400 bg-slate-100 cursor-not-allowed" : "border-red-200 text-red-600 hover:bg-red-50"}`,
+                  title: isHelpdeskLinkedIssue ? "Helpdesk-linked issues cannot be deleted" : "Delete issue",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 16 }),
+                    " Delete"
+                  ]
+                }
+              ),
+              isHelpdeskLinkedIssue && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-xs font-medium text-slate-500", children: "Delete is disabled for issues created from Helpdesk tickets." })
+            ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-3 ml-auto", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "button",
@@ -73247,6 +73628,15 @@ const IssueDrawer = ({ isOpen, onClose, initialData, isEditing, onSubmit, projec
     )
   ] }) });
 };
+const allowedRoles = [
+  "EMPLOYEE",
+  "SITE_SUPERVISOR",
+  "CLIENT_RELATIONSHIP_EXECUTIVE",
+  "BUSINESS_HEAD",
+  "LEAD_OPERATION",
+  "FA",
+  "LA"
+];
 const emptyIssue = {
   title: "",
   projectId: "",
@@ -73254,12 +73644,21 @@ const emptyIssue = {
   startDate: "",
   dueDate: "",
   status: "PENDING",
-  priority: "Medium",
+  priority: "MEDIUM",
   type: "ISSUE",
   description: ""
 };
 const Issues$1 = () => {
-  const { tasks, projects, employees, addTask, updateTask, deleteTask, refreshData, loading } = useApp();
+  const {
+    tasks,
+    projects,
+    employees,
+    addTask,
+    updateTask,
+    deleteTask,
+    refreshData,
+    loading
+  } = useApp();
   const [searchParams] = useSearchParams();
   const [search, setSearch] = reactExports.useState(searchParams.get("q") || "");
   const [activeFilter, setActiveFilter] = reactExports.useState("All");
@@ -73270,14 +73669,27 @@ const Issues$1 = () => {
   const selectedProjectId = searchParams.get("projectId");
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isManager = (user.role || "").toUpperCase() === "MANAGER";
-  const issuesOnly = tasks.filter((t2) => (t2.type || "").toUpperCase() === "ISSUE");
+  const assignableEmployees = employees.filter(
+    (emp) => allowedRoles.includes((emp.role || "").toUpperCase())
+  );
+  const issuesOnly = tasks.filter(
+    (t2) => (t2.type || "").toUpperCase() === "ISSUE"
+  );
   const projectMetrics = reactExports.useMemo(() => {
     return projects.map((project2) => {
-      const projectIssues = issuesOnly.filter((t2) => t2.projectId === project2.id);
+      const projectIssues = issuesOnly.filter(
+        (t2) => t2.projectId === project2.id
+      );
       const total = projectIssues.length;
-      const open = projectIssues.filter((t2) => (t2.status || "").toUpperCase() !== "COMPLETED" && (t2.status || "").toUpperCase() !== "RESOLVED").length;
-      const highPriority = projectIssues.filter((t2) => (t2.priority || "").toUpperCase() === "HIGH").length;
-      const resolved = projectIssues.filter((t2) => (t2.status || "").toUpperCase() === "RESOLVED" || (t2.status || "").toUpperCase() === "COMPLETED").length;
+      const open = projectIssues.filter(
+        (t2) => (t2.status || "").toUpperCase() !== "COMPLETED" && (t2.status || "").toUpperCase() !== "RESOLVED"
+      ).length;
+      const highPriority = projectIssues.filter(
+        (t2) => (t2.priority || "").toUpperCase() === "HIGH"
+      ).length;
+      const resolved = projectIssues.filter(
+        (t2) => (t2.status || "").toUpperCase() === "RESOLVED" || (t2.status || "").toUpperCase() === "COMPLETED"
+      ).length;
       const progress2 = total > 0 ? Math.round(resolved / total * 100) : 100;
       return {
         ...project2,
@@ -73292,16 +73704,21 @@ const Issues$1 = () => {
   const filtered = reactExports.useMemo(() => {
     let scopedIssues = issuesOnly;
     if (selectedProject) {
-      scopedIssues = scopedIssues.filter((t2) => t2.projectId === selectedProject.id);
+      scopedIssues = scopedIssues.filter(
+        (t2) => t2.projectId === selectedProject.id
+      );
     }
     return scopedIssues.filter((t2) => {
       const project2 = projects.find((p2) => p2.id === t2.projectId);
       const emp = employees.find((e3) => e3.id === t2.employeeId);
+      console.log(t2.status);
       const target = (t2.title + (project2?.name || "") + (emp?.name || "") + (t2.id || "") + (t2.description || "") + (t2.status || "")).toLowerCase();
       const matchesSearch = target.includes(search.toLowerCase());
       let matchesFilter = true;
-      if (activeFilter === "Open") matchesFilter = (t2.status || "").toUpperCase() !== "COMPLETED" && (t2.status || "").toUpperCase() !== "RESOLVED";
-      if (activeFilter === "Closed") matchesFilter = (t2.status || "").toUpperCase() === "COMPLETED" || (t2.status || "").toUpperCase() === "RESOLVED";
+      if (activeFilter === "Open")
+        matchesFilter = (t2.status || "").toUpperCase() !== "COMPLETED" && (t2.status || "").toUpperCase() !== "RESOLVED";
+      if (activeFilter === "Closed")
+        matchesFilter = (t2.status || "").toUpperCase() === "COMPLETED" || (t2.status || "").toUpperCase() === "RESOLVED";
       return matchesSearch && matchesFilter;
     });
   }, [issuesOnly, selectedProject, search, activeFilter, projects, employees]);
@@ -73310,7 +73727,9 @@ const Issues$1 = () => {
       setSelectedProject(null);
       return;
     }
-    const matchedProject = projects.find((project2) => project2.id === selectedProjectId || project2.projectId === selectedProjectId);
+    const matchedProject = projects.find(
+      (project2) => project2.id === selectedProjectId || project2.projectId === selectedProjectId
+    );
     setSelectedProject(matchedProject || null);
   }, [projects, selectedProjectId]);
   const openCreate = () => {
@@ -73323,11 +73742,15 @@ const Issues$1 = () => {
   };
   const openEdit = (task2) => {
     setForm({
+      ...emptyIssue,
       ...task2,
       projectId: task2.projectId || "",
       employeeId: task2.employeeId || "",
       startDate: task2.startDate || task2.createdAt ? new Date(task2.startDate || task2.createdAt).toISOString().split("T")[0] : "",
-      dueDate: task2.dueDate ? new Date(task2.dueDate).toISOString().split("T")[0] : ""
+      dueDate: task2.dueDate ? new Date(task2.dueDate).toISOString().split("T")[0] : "",
+      priority: (task2.priority || "MEDIUM").toUpperCase(),
+      status: (task2.status || "PENDING").toUpperCase().replace(/\s+/g, "_"),
+      type: "ISSUE"
     });
     setEditingId(task2.id);
     setDrawerOpen(true);
@@ -73337,8 +73760,32 @@ const Issues$1 = () => {
       alert("Title, project and employee are required");
       return;
     }
-    if (editingId) updateTask(editingId, formData);
-    else addTask(formData);
+    const allowedFields = [
+      "title",
+      "projectId",
+      "employeeId",
+      "startDate",
+      "dueDate",
+      "status",
+      "priority",
+      "type",
+      "description"
+    ];
+    const payload = {};
+    allowedFields.forEach((key) => {
+      if (formData[key] !== void 0 && formData[key] !== null) {
+        payload[key] = formData[key];
+      }
+    });
+    if (payload.startDate)
+      payload.startDate = new Date(payload.startDate).toISOString();
+    if (payload.dueDate)
+      payload.dueDate = new Date(payload.dueDate).toISOString();
+    payload.priority = (payload.priority || "MEDIUM").toUpperCase();
+    payload.status = (payload.status || "PENDING").toUpperCase();
+    payload.type = "ISSUE";
+    if (editingId) updateTask(editingId, payload);
+    else addTask(payload);
     employees.find((e3) => e3.id === formData.employeeId);
     setDrawerOpen(false);
   };
@@ -73390,7 +73837,13 @@ const Issues$1 = () => {
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between items-start mb-4", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-3 bg-rose-50 rounded-xl group-hover:bg-rose-500 transition-colors", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, { className: "w-6 h-6 text-rose-500 group-hover:text-white" }) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `px - 2 py - 1 rounded - lg text - xs font - bold ${p2.openCount > 0 ? "bg-orange-50 text-orange-600" : "bg-emerald-50 text-emerald-600"} `, children: p2.openCount > 0 ? `${p2.openCount} Open` : "All Clear" })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: `px - 2 py - 1 rounded - lg text - xs font - bold ${p2.openCount > 0 ? "bg-orange-50 text-orange-600" : "bg-emerald-50 text-emerald-600"} `,
+                  children: p2.openCount > 0 ? `${p2.openCount} Open` : "All Clear"
+                }
+              )
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-bold text-slate-800 mb-1 line-clamp-1", children: p2.name }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-slate-500 font-medium mb-6 flex items-center gap-1", children: [
@@ -73433,7 +73886,7 @@ const Issues$1 = () => {
           onSubmit: handleSubmit,
           onDelete: handleDelete,
           projects,
-          employees
+          employees: assignableEmployees
         }
       )
     ] });
@@ -73454,7 +73907,8 @@ const Issues$1 = () => {
             selectedProject.name,
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-slate-300", children: "/" }),
-            " Issues"
+            " ",
+            "Issues"
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 font-medium text-sm", children: selectedProject.location || "Project Site" })
         ] })
@@ -73495,11 +73949,11 @@ const Issues$1 = () => {
           }
         )
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex bg-slate-50 p-1 rounded-xl", children: ["All", "Open", "Closed"].map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "inline-flex bg-slate-100 p-1 rounded-xl", children: ["All", "Open", "Closed"].map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
         "button",
         {
           onClick: () => setActiveFilter(f2),
-          className: `px - 4 py - 2 rounded - lg text - sm font - bold transition - all ${activeFilter === f2 ? "bg-white text-slate-800 shadow-sm" : "text-slate-400 hover:text-slate-600"} `,
+          className: `w-24 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${activeFilter === f2 ? "bg-white text-slate-800 shadow" : "text-slate-500 hover:text-slate-700"}`,
           children: f2
         },
         f2
@@ -73508,7 +73962,14 @@ const Issues$1 = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden", children: filtered.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center py-20", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: "🎉" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 font-bold", children: "No issues found." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: openCreate, className: "text-indigo-600 text-sm font-bold mt-2 hover:underline", children: "Log the first issue" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          onClick: openCreate,
+          className: "text-indigo-600 text-sm font-bold mt-2 hover:underline",
+          children: "Log the first issue"
+        }
+      )
     ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-[800px]", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-[80px_2fr_1.5fr_1.5fr_1fr_1fr_100px] text-[11px] font-bold text-slate-400 uppercase tracking-wider px-6 py-4 bg-slate-50/50 border-b border-slate-100", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: "ID" }),
@@ -73522,58 +73983,67 @@ const Issues$1 = () => {
       filtered.map((t2) => {
         const emp = employees.find((e3) => e3.id === t2.employeeId);
         const status = getStatus(t2);
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-[80px_2fr_1.5fr_1.5fr_1fr_1fr_100px] items-center px-6 py-4 hover:bg-slate-50/50 transition-colors group border-b border-slate-50 last:border-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-xs text-orange-600 font-bold", children: [
-            "#",
-            t2.id.slice(-4)
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pr-4", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-slate-800 truncate text-sm", children: t2.title }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-slate-400 truncate max-w-[200px] mt-0.5", children: t2.description || "No description provided." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: emp ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px] font-bold", children: emp.name.charAt(0) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-bold text-slate-700 truncate", children: emp.name }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400", children: emp.role })
-            ] })
-          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-slate-400 italic text-xs", children: "Unassigned" }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 mb-1", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 10, className: "text-emerald-500" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-600 font-medium", children: t2.startDate ? formatDate(t2.startDate) : "TBD" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-black uppercase text-slate-400", children: "Deadline" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-600 font-medium", children: t2.dueDate ? formatDate(t2.dueDate) : "TBD" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(StatusBadge, { status: t2.priority }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(StatusBadge, { status }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right flex justify-end gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                onClick: () => {
-                  if (!emp) return alert("No employee assigned.");
-                  alert(`Email sent to ${emp.email} for ${t2.title}(simulated).`);
-                },
-                className: "p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors border border-transparent hover:border-slate-200",
-                title: "Send Email",
-                children: /* @__PURE__ */ jsxRuntimeExports.jsx(Mail, { size: 16 })
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                onClick: () => openEdit(t2),
-                className: "p-1.5 text-slate-400 hover:text-orange-600 hover:bg-slate-100 rounded-lg transition-colors border border-transparent hover:border-slate-200",
-                title: "Edit",
-                children: /* @__PURE__ */ jsxRuntimeExports.jsx(Pencil, { size: 16 })
-              }
-            )
-          ] })
-        ] }, t2.id);
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "grid grid-cols-[80px_2fr_1.5fr_1.5fr_1fr_1fr_100px] items-center px-6 py-4 hover:bg-slate-50/50 transition-colors group border-b border-slate-50 last:border-0",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-mono text-xs text-orange-600 font-bold", children: [
+                "#",
+                t2.id.slice(-4)
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pr-4", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-slate-800 truncate text-sm", children: t2.title }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-slate-400 truncate max-w-[200px] mt-0.5", children: t2.description || "No description provided." })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: emp ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px] font-bold", children: emp.name.charAt(0) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-bold text-slate-700 truncate", children: emp.name }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400", children: emp.role })
+                ] })
+              ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-slate-400 italic text-xs", children: "Unassigned" }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-1.5 h-1.5 rounded-full bg-emerald-300" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-500 font-medium", children: t2.startDate ? formatDate(t2.startDate) : "—" })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-1.5 h-1.5 rounded-full bg-rose-300" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-500 font-semibold", children: t2.dueDate ? formatDate(t2.dueDate) : "—" })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(StatusBadge, { status: t2.priority }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(StatusBadge, { status }) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right flex justify-end gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    onClick: () => {
+                      if (!emp) return alert("No employee assigned.");
+                      alert(
+                        `Email sent to ${emp.email} for ${t2.title}(simulated).`
+                      );
+                    },
+                    className: "p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors border border-transparent hover:border-slate-200",
+                    title: "Send Email",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Mail, { size: 16 })
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    onClick: () => openEdit(t2),
+                    className: "p-1.5 text-slate-400 hover:text-orange-600 hover:bg-slate-100 rounded-lg transition-colors border border-transparent hover:border-slate-200",
+                    title: "Edit",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Pencil, { size: 16 })
+                  }
+                )
+              ] })
+            ]
+          },
+          t2.id
+        );
       })
     ] }) }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -73586,7 +74056,7 @@ const Issues$1 = () => {
         onSubmit: handleSubmit,
         onDelete: handleDelete,
         projects,
-        employees
+        employees: assignableEmployees
       }
     )
   ] });
@@ -75640,6 +76110,7 @@ const EmailPage = () => {
   const [attachments, setAttachments] = reactExports.useState([]);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   reactExports.useEffect(() => {
+    setSelectedEmail(null);
     fetchEmails();
     if (activeTab === "inbox") {
       markEmailsRead();
@@ -76120,6 +76591,7 @@ const EmailPage = () => {
 const Email$2 = () => {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(EmailPage, {});
 };
+const isAssignableEmployee = (employee) => (employee?.role || "").toUpperCase() === "EMPLOYEE" && (employee?.status || "").toUpperCase() === "ACTIVE";
 const AdminTicketDetailModal = ({ ticket, onClose, onUpdate }) => {
   const [comments, setComments] = reactExports.useState(ticket.comments || []);
   const [newComment, setNewComment] = reactExports.useState("");
@@ -76144,8 +76616,9 @@ const AdminTicketDetailModal = ({ ticket, onClose, onUpdate }) => {
     if (ticket.id) {
       fetchComments();
       api.get("/employees").then((res) => {
-        if (Array.isArray(res.data)) setEmployees(res.data);
-        else console.error("Employees response is not an array", res.data);
+        if (Array.isArray(res.data)) {
+          setEmployees(res.data.filter(isAssignableEmployee));
+        } else console.error("Employees response is not an array", res.data);
       }).catch((err) => console.error(err));
     }
   }, [ticket.id]);
@@ -76178,12 +76651,17 @@ const AdminTicketDetailModal = ({ ticket, onClose, onUpdate }) => {
   const handleConvert = async () => {
     setUpdatingStatus(true);
     try {
-      await api.post(`/tickets/${ticket.id}/convert`, {
+      const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const res = await api.post(`/tickets/${ticket.id}/convert`, {
         employeeId: selectedEmployee,
-        dueDate: selectedDate
+        dueDate: selectedDate,
+        senderId: currentUser.id
       });
       zt.success("Converted to Issue successfully!");
-      onUpdate && onUpdate(ticket.id, { status: "In Progress", taskId: "JUST_CREATED" });
+      onUpdate && onUpdate(ticket.id, {
+        status: res.data?.ticket?.status || "In Progress",
+        taskId: res.data?.ticket?.taskId || "JUST_CREATED"
+      });
       onClose();
     } catch (err) {
       console.error(err);
@@ -76401,11 +76879,22 @@ const AdminTicketDetailModal = ({ ticket, onClose, onUpdate }) => {
     ] })
   ] }) });
 };
+const priorityRank = {
+  Low: 1,
+  Medium: 2,
+  High: 3,
+  Urgent: 4
+};
 const Helpdesk = () => {
   const [tickets, setTickets] = reactExports.useState([]);
   const [loading, setLoading] = reactExports.useState(true);
   const [filterStatus, setFilterStatus] = reactExports.useState("All");
+  const [filterPriority, setFilterPriority] = reactExports.useState("All");
+  const [filterConversion, setFilterConversion] = reactExports.useState("All");
   const [searchTerm, setSearchTerm] = reactExports.useState("");
+  const [sortBy2, setSortBy] = reactExports.useState("latest");
+  const [pageSize, setPageSize] = reactExports.useState(10);
+  const [currentPage, setCurrentPage] = reactExports.useState(1);
   const [selectedTicket, setSelectedTicket] = reactExports.useState(null);
   const apiUrl2 = "http://localhost:5001/api"?.replace("/api", "") || "http://localhost:5000";
   const fetchTickets = async () => {
@@ -76423,6 +76912,19 @@ const Helpdesk = () => {
   reactExports.useEffect(() => {
     fetchTickets();
   }, []);
+  const resetFilters = () => {
+    setFilterStatus("All");
+    setFilterPriority("All");
+    setFilterConversion("All");
+    setSearchTerm("");
+    setSortBy("latest");
+    setPageSize(10);
+    setCurrentPage(1);
+  };
+  const handleRefresh = () => {
+    resetFilters();
+    fetchTickets();
+  };
   const handleStatusUpdate = async (id2, newStatus) => {
     try {
       await api.patch(`/tickets/${id2}/status`, { status: newStatus });
@@ -76449,9 +76951,44 @@ const Helpdesk = () => {
   };
   const filteredTickets = tickets.filter((ticket) => {
     const matchesStatus = filterStatus === "All" || ticket.status === filterStatus;
-    const matchesSearch = ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) || ticket.ticketId.toLowerCase().includes(searchTerm.toLowerCase()) || ticket.project?.name.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesStatus && matchesSearch;
+    const matchesPriority = filterPriority === "All" || ticket.priority === filterPriority;
+    const matchesConversion = filterConversion === "All" || filterConversion === "Converted" && !!ticket.taskId || filterConversion === "Pending Conversion" && !ticket.taskId;
+    const searchValue = searchTerm.toLowerCase();
+    const matchesSearch = (ticket.subject || "").toLowerCase().includes(searchValue) || (ticket.ticketId || "").toLowerCase().includes(searchValue) || (ticket.project?.name || "").toLowerCase().includes(searchValue) || (ticket.project?.projectCode || "").toLowerCase().includes(searchValue) || (ticket.description || "").toLowerCase().includes(searchValue);
+    return matchesStatus && matchesPriority && matchesConversion && matchesSearch;
   });
+  const sortedTickets = [...filteredTickets].sort((a2, b) => {
+    switch (sortBy2) {
+      case "oldest":
+        return new Date(a2.createdAt || 0) - new Date(b.createdAt || 0);
+      case "priority-high":
+        return (priorityRank[b.priority] || 0) - (priorityRank[a2.priority] || 0);
+      case "priority-low":
+        return (priorityRank[a2.priority] || 0) - (priorityRank[b.priority] || 0);
+      case "subject-az":
+        return (a2.subject || "").localeCompare(b.subject || "");
+      case "subject-za":
+        return (b.subject || "").localeCompare(a2.subject || "");
+      case "status":
+        return (a2.status || "").localeCompare(b.status || "");
+      case "project":
+        return (a2.project?.name || "").localeCompare(b.project?.name || "");
+      case "latest":
+      default:
+        return new Date(b.createdAt || 0) - new Date(a2.createdAt || 0);
+    }
+  });
+  reactExports.useEffect(() => {
+    setCurrentPage(1);
+  }, [filterStatus, filterPriority, filterConversion, searchTerm, sortBy2, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(sortedTickets.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedTickets = sortedTickets.slice(
+    (safeCurrentPage - 1) * pageSize,
+    safeCurrentPage * pageSize
+  );
+  const rangeStart = sortedTickets.length === 0 ? 0 : (safeCurrentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(safeCurrentPage * pageSize, sortedTickets.length);
   const stats = {
     total: tickets.length,
     open: tickets.filter((t2) => t2.status === "Open").length,
@@ -76484,7 +77021,7 @@ const Helpdesk = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold text-red-700 mt-1", children: stats.urgent })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-1", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { className: "absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -76511,12 +77048,90 @@ const Helpdesk = () => {
             /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Resolved", children: "Resolved" })
           ]
         }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "select",
+        {
+          value: filterPriority,
+          onChange: (e3) => setFilterPriority(e3.target.value),
+          className: "px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "All", children: "All Priorities" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Low", children: "Low" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Medium", children: "Medium" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "High", children: "High" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Urgent", children: "Urgent" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "select",
+        {
+          value: filterConversion,
+          onChange: (e3) => setFilterConversion(e3.target.value),
+          className: "px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "All", children: "All Tickets" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Converted", children: "Converted to Issue" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "Pending Conversion", children: "Not Converted" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "select",
+        {
+          value: sortBy2,
+          onChange: (e3) => setSortBy(e3.target.value),
+          className: "px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "latest", children: "Sort: Latest First" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "oldest", children: "Sort: Oldest First" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "priority-high", children: "Sort: Priority High to Low" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "priority-low", children: "Sort: Priority Low to High" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "subject-az", children: "Sort: Subject A-Z" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "subject-za", children: "Sort: Subject Z-A" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "status", children: "Sort: Status" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "project", children: "Sort: Project" })
+          ]
+        }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden", children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-12 text-center text-slate-400", children: "Loading tickets..." }) : filteredTickets.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-12 text-center space-y-2", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden", children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-12 text-center text-slate-400", children: "Loading tickets..." }) : sortedTickets.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-12 text-center space-y-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-400", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LifeBuoy, { size: 24 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-500 font-medium", children: "No tickets found." })
     ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-b bg-slate-50/80", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-slate-500", children: [
+          "Showing ",
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-semibold text-slate-700", children: [
+            rangeStart,
+            "-",
+            rangeEnd
+          ] }),
+          " of",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold text-slate-700", children: sortedTickets.length }),
+          " tickets"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshButton, { onRefresh: handleRefresh, isLoading: loading, label: "Refresh" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-sm text-slate-500", children: "Rows per page" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "select",
+            {
+              value: pageSize,
+              onChange: (e3) => setPageSize(Number(e3.target.value)),
+              className: "px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none bg-white",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 5, children: "5" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 10, children: "10" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 20, children: "20" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: 50, children: "50" })
+              ]
+            }
+          )
+        ] })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hidden md:block overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "w-full text-sm text-left table-fixed", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { className: "bg-slate-50 text-xs text-slate-500 uppercase font-bold tracking-wider", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "px-6 py-4 border-b w-24", children: "ID" }),
@@ -76526,7 +77141,7 @@ const Helpdesk = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "px-6 py-4 border-b w-32", children: "Status" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "px-6 py-4 border-b text-right w-36", children: "Actions" })
         ] }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { className: "divide-y divide-slate-100", children: filteredTickets.map((ticket) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "hover:bg-slate-50 transition-colors group", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { className: "divide-y divide-slate-100", children: paginatedTickets.map((ticket) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "hover:bg-slate-50 transition-colors group", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-6 py-4 font-mono font-medium text-slate-600 truncate", children: ticket.ticketId }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { className: "px-6 py-4", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "font-medium text-slate-800 flex items-center gap-2 truncate", children: [
@@ -76566,7 +77181,7 @@ const Helpdesk = () => {
           ] }) })
         ] }, ticket.id)) })
       ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "md:hidden divide-y divide-slate-100", children: filteredTickets.map((ticket) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 space-y-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "md:hidden divide-y divide-slate-100", children: paginatedTickets.map((ticket) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 space-y-3", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between items-start", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
@@ -76611,7 +77226,40 @@ const Helpdesk = () => {
             }
           )
         ] })
-      ] }, ticket.id)) })
+      ] }, ticket.id)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between px-4 sm:px-6 py-4 border-t bg-white", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            onClick: () => setCurrentPage((prev) => Math.max(prev - 1, 1)),
+            disabled: safeCurrentPage === 1,
+            className: "inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 border rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { size: 16 }),
+              " Prev"
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-sm text-slate-500", children: [
+          "Page ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold text-slate-700", children: safeCurrentPage }),
+          " of",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold text-slate-700", children: totalPages })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            onClick: () => setCurrentPage((prev) => Math.min(prev + 1, totalPages)),
+            disabled: safeCurrentPage === totalPages,
+            className: "inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 border rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed",
+            children: [
+              "Next ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 16 })
+            ]
+          }
+        )
+      ] })
     ] }) }),
     selectedTicket && /* @__PURE__ */ jsxRuntimeExports.jsx(
       AdminTicketDetailModal,
@@ -100384,6 +101032,35 @@ function requireExceljs_min() {
 }
 var exceljs_minExports = requireExceljs_min();
 const ExcelJS = /* @__PURE__ */ getDefaultExportFromCjs(exceljs_minExports);
+const padDatePart = (value) => String(value).padStart(2, "0");
+const formatDateForApi = (date2) => {
+  if (!(date2 instanceof Date) || Number.isNaN(date2.getTime())) return null;
+  return `${date2.getFullYear()}-${padDatePart(date2.getMonth() + 1)}-${padDatePart(date2.getDate())}`;
+};
+const normalizeExcelDateValue = (value) => {
+  if (value instanceof Date) {
+    return formatDateForApi(value) || value;
+  }
+  if (typeof value !== "string") {
+    return value;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return value;
+  const slashMatch = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (slashMatch) {
+    const [, day, month, year] = slashMatch;
+    return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+  }
+  const dashMatch = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (dashMatch) {
+    const [, year, month, day] = dashMatch;
+    return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+  }
+  return value;
+};
+const normalizeExcelRow = (row) => Object.fromEntries(
+  Object.entries(row).map(([key, value]) => [key, normalizeExcelDateValue(value)])
+);
 const exportToExcel = (data, fileName = "export", headers = null) => {
   const worksheet = utils.json_to_sheet(data);
   if (headers) {
@@ -100412,7 +101089,7 @@ const readExcel = (file) => {
           dateNF: "yyyy-mm-dd"
           // Standardize date format for backend
         });
-        resolve(json);
+        resolve(json.map(normalizeExcelRow));
       } catch (error) {
         reject(error);
       }
@@ -100430,7 +101107,7 @@ const downloadTemplate = async (type, options = {}) => {
   const showrooms = options.showrooms || ["MTRS", "OMR", "PORUR", "COIMBATORE"];
   const bhs = options.bhs && options.bhs.length > 0 ? options.bhs : ["Leo Jenison", "Sanghatamizh", "Rajkumar", "Pugazh", "Shanmugham"];
   const statuses = ["Y", "N"];
-  const walkinStatuses = ["ACTIVE", "COMPLETED"];
+  const walkinStatuses = ["ACTIVE", "IN PROGRESS", "COMPLETED"];
   switch (type) {
     case "walkin":
       headers = [
@@ -100451,7 +101128,7 @@ const downloadTemplate = async (type, options = {}) => {
         project: "Villas",
         showroom: "MTRS",
         bhName: bhs[0],
-        status: "ACTIVE",
+        status: "IN PROGRESS",
         dateOfVisit: "01/04/2026",
         inTime: "10:00",
         outTime: "11:30",
@@ -100554,7 +101231,7 @@ const downloadTemplate = async (type, options = {}) => {
           formulae: [`Lists!$C$1:$C$${walkinStatuses.length}`],
           showErrorMessage: true,
           errorTitle: "Invalid Status",
-          error: "Please select ACTIVE or COMPLETED"
+          error: "Please select ACTIVE, IN PROGRESS, or COMPLETED"
         };
       }
       if (type === "workreport") {
@@ -100597,6 +101274,21 @@ const downloadTemplate = async (type, options = {}) => {
   anchor.click();
   window.URL.revokeObjectURL(url);
 };
+const deriveWalkinStatus = ({ inTime, outTime, status }) => {
+  if (outTime) return "COMPLETED";
+  if (inTime) return "ACTIVE";
+  if (status === "IN PROGRESS") return "IN PROGRESS";
+  return status === "ACTIVE" ? "COMPLETED" : status || "COMPLETED";
+};
+const getWalkinStatusClasses = (status) => {
+  if (status === "ACTIVE") {
+    return "bg-orange-500 text-white shadow-orange-200";
+  }
+  if (status === "IN PROGRESS") {
+    return "bg-amber-50 text-amber-700 border border-amber-200";
+  }
+  return "bg-slate-100 text-slate-400 border border-slate-200/50";
+};
 const WalkinHub = ({ hideHeader = false }) => {
   const { walkins, stats, loading, bhs, cres, employees, addWalkin, updateWalkin, deleteWalkin } = useCRE();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -100622,7 +101314,7 @@ const WalkinHub = ({ hideHeader = false }) => {
     outTime: "",
     remarks: "",
     dateOfVisit: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
-    status: "ACTIVE",
+    status: "IN PROGRESS",
     creId: ""
   };
   const [newEntry, setNewEntry] = reactExports.useState(initialEntryState);
@@ -100691,12 +101383,16 @@ const WalkinHub = ({ hideHeader = false }) => {
   );
   const handleSubmit = async (e3) => {
     e3.preventDefault();
+    const payload = {
+      ...newEntry,
+      status: deriveWalkinStatus(newEntry)
+    };
     try {
       let res;
       if (editingWalkin) {
-        res = await updateWalkin(editingWalkin.id, newEntry);
+        res = await updateWalkin(editingWalkin.id, payload);
       } else {
-        res = await addWalkin(newEntry);
+        res = await addWalkin(payload);
       }
       if (res.success) {
         zt.success(editingWalkin ? "Entry updated!" : "Visitor recorded!");
@@ -100758,7 +101454,7 @@ const WalkinHub = ({ hideHeader = false }) => {
       outTime: walkin.outTime || "",
       remarks: walkin.remarks || "",
       dateOfVisit: walkin.dateOfVisit ? new Date(walkin.dateOfVisit).toISOString().split("T")[0] : (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
-      status: walkin.status || "ACTIVE",
+      status: deriveWalkinStatus(walkin),
       creId: walkin.creId || "",
       bhName: walkin.bhName || "",
       bhId: walkin.bhId || ""
@@ -101014,7 +101710,7 @@ const WalkinHub = ({ hideHeader = false }) => {
                   ] })
                 ] })
               ] }) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-8 py-6 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `inline-flex items-center px-4 py-2 rounded-2xl text-[9px] font-black uppercase tracking-[0.2em] shadow-sm ${w2.status === "ACTIVE" ? "bg-orange-500 text-white shadow-orange-200" : "bg-slate-100 text-slate-400 border border-slate-200/50"}`, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-8 py-6 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `inline-flex items-center px-4 py-2 rounded-2xl text-[9px] font-black uppercase tracking-[0.2em] shadow-sm ${getWalkinStatusClasses(w2.status)}`, children: [
                 w2.status === "ACTIVE" && /* @__PURE__ */ jsxRuntimeExports.jsx(Activity, { className: "w-3 h-3 mr-2 animate-pulse" }),
                 w2.status
               ] }) }),
@@ -101203,7 +101899,14 @@ const WalkinHub = ({ hideHeader = false }) => {
                     {
                       type: "time",
                       value: newEntry.inTime,
-                      onChange: (e3) => setNewEntry({ ...newEntry, inTime: e3.target.value }),
+                      onChange: (e3) => {
+                        const inTime = e3.target.value;
+                        setNewEntry((prev) => ({
+                          ...prev,
+                          inTime,
+                          status: deriveWalkinStatus({ ...prev, inTime })
+                        }));
+                      },
                       className: `w-full border rounded-2xl p-4 text-sm focus:outline-none focus:border-orange-500/50 ${"bg-slate-50 border-slate-200 text-slate-900"}`
                     }
                   )
@@ -101215,7 +101918,14 @@ const WalkinHub = ({ hideHeader = false }) => {
                     {
                       type: "time",
                       value: newEntry.outTime,
-                      onChange: (e3) => setNewEntry({ ...newEntry, outTime: e3.target.value }),
+                      onChange: (e3) => {
+                        const outTime = e3.target.value;
+                        setNewEntry((prev) => ({
+                          ...prev,
+                          outTime,
+                          status: deriveWalkinStatus({ ...prev, outTime })
+                        }));
+                      },
                       className: `w-full border rounded-2xl p-4 text-sm focus:outline-none focus:border-orange-500/50 ${"bg-slate-50 border-slate-200 text-slate-900"}`
                     }
                   )
@@ -101229,6 +101939,7 @@ const WalkinHub = ({ hideHeader = false }) => {
                       onChange: (e3) => setNewEntry({ ...newEntry, status: e3.target.value }),
                       className: `w-full border rounded-2xl p-4 text-sm focus:outline-none focus:border-orange-500/50 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M5%207.5L10%2012.5L15%207.5%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%221.66667%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E')] bg-no-repeat bg-[right_1rem_center] ${"bg-slate-50 border-slate-200 text-slate-900"}`,
                       children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "IN PROGRESS", children: "IN PROGRESS" }),
                         /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "ACTIVE", children: "ACTIVE" }),
                         /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "COMPLETED", children: "COMPLETED" })
                       ]
@@ -101491,7 +102202,7 @@ const WalkinHub = ({ hideHeader = false }) => {
                   ] }),
                   /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
                     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5", children: "Status" }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `inline-flex items-center px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest ${viewingWalkin.status === "ACTIVE" ? "bg-orange-50 text-orange-600 border border-orange-200" : "bg-emerald-50 text-emerald-600 border border-emerald-200"}`, children: viewingWalkin.status })
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `inline-flex items-center px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest ${viewingWalkin.status === "ACTIVE" ? "bg-orange-50 text-orange-600 border border-orange-200" : viewingWalkin.status === "IN PROGRESS" ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-emerald-50 text-emerald-600 border border-emerald-200"}`, children: viewingWalkin.status })
                   ] })
                 ] })
               ] }),
@@ -128170,7 +128881,8 @@ const Dashboard$1 = () => {
                 /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] text-right", children: "Deadline" })
               ] }) }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { className: "divide-y divide-slate-100", children: projects.map((project2, idx) => {
-                const pStats = getProjectStats(project2.projectId);
+                const projectKey = project2.id || project2.projectId || `${project2.name}-${idx}`;
+                const pStats = getProjectStats(project2.id || project2.projectId);
                 return /* @__PURE__ */ jsxRuntimeExports.jsxs(
                   motion.tr,
                   {
@@ -128205,7 +128917,7 @@ const Dashboard$1 = () => {
                       /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-6 py-5 text-right font-bold text-sm text-slate-600", children: formatDate(project2.endDate || project2.deadline) })
                     ]
                   },
-                  project2.projectId
+                  projectKey
                 );
               }) })
             ] }) }) })
@@ -128893,13 +129605,27 @@ const Chat$1 = () => {
 const Email$1 = () => {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(EmailPage, {});
 };
+const normalizeIssueStatus = (status) => (status || "").toUpperCase();
+const formatResolutionDate = (dateValue) => {
+  if (!dateValue || !dateValue.includes("-")) return dateValue || "";
+  const [year, month, day] = dateValue.split("-");
+  if (!year || !month || !day) return dateValue;
+  return `${day}/${month}/${year}`;
+};
 const Issues = () => {
   const [projectPages, setProjectPages] = reactExports.useState({});
   const ISSUES_PER_PAGE = 5;
   const handlePageChange = (projectId, newPage) => {
     setProjectPages((prev) => ({ ...prev, [projectId]: newPage }));
   };
-  const [resolverName] = reactExports.useState("Aswanth");
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const resolverName = currentUser?.name || "Employee";
   const now2 = /* @__PURE__ */ new Date();
   const [resolutionDate, setResolutionDate] = reactExports.useState(now2.toISOString().split("T")[0]);
   const currentHours = now2.getHours();
@@ -128924,7 +129650,9 @@ const Issues = () => {
   };
   const handleConfirmResolve = () => {
     if (!issueToResolve || !issueContext.trim() || !isConfirmed) return;
-    const formattedTime = `${formatDate(resolutionDate)}, ${resHour}:${resMinute} ${resPeriod}`;
+    const safeHour = String(Math.min(Math.max(parseInt(resHour, 10) || 12, 1), 12)).padStart(2, "0");
+    const safeMinute = String(Math.min(Math.max(parseInt(resMinute, 10) || 0, 0), 59)).padStart(2, "0");
+    const formattedTime = `${formatResolutionDate(resolutionDate)}, ${safeHour}:${safeMinute} ${resPeriod}`;
     updateIssueStatus(issueToResolve.id, "Completed", {
       resolverName,
       resolutionTime: formattedTime,
@@ -128950,10 +129678,10 @@ const Issues = () => {
   const filter3 = searchParams.get("filter");
   const search = searchParams.get("search")?.toLowerCase() || "";
   let filteredIssues = issues;
-  if (filter3 === "Pending") {
-    filteredIssues = filteredIssues.filter((i2) => i2.status === "Pending");
-  } else if (filter3 === "Completed") {
-    filteredIssues = filteredIssues.filter((i2) => i2.status === "Completed");
+  if ((filter3 || "").toUpperCase() === "PENDING") {
+    filteredIssues = filteredIssues.filter((i2) => normalizeIssueStatus(i2.status) === "PENDING");
+  } else if ((filter3 || "").toUpperCase() === "COMPLETED") {
+    filteredIssues = filteredIssues.filter((i2) => normalizeIssueStatus(i2.status) === "COMPLETED");
   }
   if (search) {
     filteredIssues = filteredIssues.filter(
@@ -129016,7 +129744,7 @@ const Issues = () => {
                   value: resHour,
                   onChange: (e3) => {
                     const val = e3.target.value.replace(/\D/g, "");
-                    if (val === "" || parseInt(val) >= 0 && parseInt(val) <= 12) setResHour(val);
+                    if (val === "" || parseInt(val) >= 1 && parseInt(val) <= 12) setResHour(val);
                   },
                   onBlur: () => {
                     if (resHour) setResHour(resHour.padStart(2, "0"));
@@ -129174,7 +129902,7 @@ const Issues = () => {
                         format12h(issue.createdAt)
                       ] })
                     ] }),
-                    issue.status !== "Completed" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    normalizeIssueStatus(issue.status) !== "COMPLETED" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
                       "button",
                       {
                         onClick: () => {
@@ -129682,7 +130410,7 @@ const Tasks = () => {
     switch (status?.toUpperCase()) {
       case "COMPLETED":
         return "bg-emerald-50 text-emerald-600 border-emerald-100";
-      case "IN_PROGRESS":
+      case "IN PROGRESS":
         return "bg-blue-50 text-blue-600 border-blue-100";
       case "PENDING":
         return "bg-slate-50 text-slate-600 border-slate-100";
@@ -133856,13 +134584,13 @@ const PublicOnlyRoute = ({ children }) => {
   const target = getDefaultAppRoute();
   return target === "/login" ? children : /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: target, replace: true });
 };
-const RequireInternalAuth = ({ allowedRoles, children }) => {
+const RequireInternalAuth = ({ allowedRoles: allowedRoles2, children }) => {
   const token = getInternalToken();
   const user = getStoredUser();
   if (!token) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/login", replace: true });
   }
-  if (!hasAllowedRole(allowedRoles, user)) {
+  if (!hasAllowedRole(allowedRoles2, user)) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: getDefaultInternalRoute(user), replace: true });
   }
   return children;
@@ -133876,6 +134604,19 @@ const RequireClientAuth = ({ children }) => {
 const AuthEventBridge = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const lastSyncedTokenRef = React.useRef(null);
+  React.useEffect(() => {
+    const isClientArea = location.pathname.startsWith("/client");
+    const activeToken = isClientArea ? getClientToken() : getInternalToken();
+    if (activeToken && lastSyncedTokenRef.current !== activeToken) {
+      lastSyncedTokenRef.current = activeToken;
+      api.post("/auth/session-cookie").catch(() => {
+        lastSyncedTokenRef.current = null;
+      });
+    } else if (!activeToken) {
+      lastSyncedTokenRef.current = null;
+    }
+  }, [location.pathname]);
   React.useEffect(() => {
     const handleAuthError = () => {
       const isClientArea = location.pathname.startsWith("/client");

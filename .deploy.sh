@@ -24,8 +24,9 @@ pm2 stop cook-backend || true
 
 # 1. Pull Latest Changes
 echo -e "${BLUE}📦 Pulling latest code from Git...${NC}"
-# Clear tracked build output that can block git pull on the server
-git restore dist/index.html || true
+# Clear tracked and untracked build output in dist/ that can block git pull on the server
+git restore dist || true
+git clean -fd dist || true
 git pull origin main
 
 # 2. Build Frontend
@@ -61,4 +62,3 @@ echo -e "${BLUE}🔄 Restarting cook-backend...${NC}"
 pm2 restart cook-backend
 
 echo -e "${GREEN}✅ Deployment Complete! Visit your site to verify.${NC}"
-t Complete! Visit your site to verify.${NC}"

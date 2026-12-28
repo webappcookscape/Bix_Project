@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key';
 const { sendNotificationEmail, getEmailTemplate } = require('../services/emailService');
+const { setAuthCookie, clearAuthCookie } = require('../middleware/authMiddleware');
 
 exports.login = async (req, res) => {
     const { email, password } = req.body;
@@ -32,6 +33,8 @@ exports.login = async (req, res) => {
             JWT_SECRET,
             { expiresIn: '30d' }
         );
+
+        setAuthCookie(res, req, token, 30 * 24 * 60 * 60 * 1000);
 
         // 5. Respond
         res.json({
@@ -86,6 +89,8 @@ exports.googleLogin = async (req, res) => {
             JWT_SECRET,
             { expiresIn: '30d' }
         );
+
+        setAuthCookie(res, req, jwtToken, 30 * 24 * 60 * 60 * 1000);
 
         res.json({
             token: jwtToken,
@@ -191,4 +196,22 @@ exports.resetPassword = async (req, res) => {
         console.error("Reset Password Error:", error);
         res.status(500).json({ message: "Failed to reset password." });
     }
+};
+
+exports.syncSessionCookie = (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    if (!token) {
+        return res.status(401).json({ message: 'Authentication required' });
+    }
+    const maxAgeMs = (req.user?.role || '').toUpperCase() === 'CLIENT'
+        ? 24 * 60 * 60 * 1000
+        : 30 * 24 * 60 * 60 * 1000;
+    setAuthCookie(res, req, token, maxAgeMs);
+    return res.json({ status: 'ok' });
+};
+
+exports.logout = (req, res) => {
+    clearAuthCookie(res, req);
+    return res.json({ message: 'Logged out' });
 };

@@ -2948,6 +2948,10 @@
     background-color: var(--color-emerald-200);
   }
 
+  .bg-emerald-300 {
+    background-color: var(--color-emerald-300);
+  }
+
   .bg-emerald-400 {
     background-color: var(--color-emerald-400);
   }
@@ -3276,6 +3280,10 @@
 
   .bg-rose-100 {
     background-color: var(--color-rose-100);
+  }
+
+  .bg-rose-300 {
+    background-color: var(--color-rose-300);
   }
 
   .bg-rose-400 {
@@ -4365,6 +4373,10 @@
 
   .text-\[13px\] {
     font-size: 13px;
+  }
+
+  .text-\[14px\] {
+    font-size: 14px;
   }
 
   .leading-none {
@@ -6765,8 +6777,16 @@
     background-color: var(--color-gray-300);
   }
 
+  .disabled\:bg-slate-100:disabled {
+    background-color: var(--color-slate-100);
+  }
+
   .disabled\:bg-slate-300:disabled {
     background-color: var(--color-slate-300);
+  }
+
+  .disabled\:text-slate-500:disabled {
+    color: var(--color-slate-500);
   }
 
   .disabled\:opacity-30:disabled {
@@ -7711,6 +7731,10 @@
 
     .xl\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .xl\:grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 
@@ -11172,6 +11196,10 @@
     background-color: var(--color-emerald-200);
   }
 
+  .bg-emerald-300 {
+    background-color: var(--color-emerald-300);
+  }
+
   .bg-emerald-400 {
     background-color: var(--color-emerald-400);
   }
@@ -11500,6 +11528,10 @@
 
   .bg-rose-100 {
     background-color: var(--color-rose-100);
+  }
+
+  .bg-rose-300 {
+    background-color: var(--color-rose-300);
   }
 
   .bg-rose-400 {
@@ -12589,6 +12621,10 @@
 
   .text-\[13px\] {
     font-size: 13px;
+  }
+
+  .text-\[14px\] {
+    font-size: 14px;
   }
 
   .leading-none {
@@ -14913,8 +14949,16 @@
     background-color: var(--color-gray-300);
   }
 
+  .disabled\:bg-slate-100:disabled {
+    background-color: var(--color-slate-100);
+  }
+
   .disabled\:bg-slate-300:disabled {
     background-color: var(--color-slate-300);
+  }
+
+  .disabled\:text-slate-500:disabled {
+    color: var(--color-slate-500);
   }
 
   .disabled\:opacity-30:disabled {
@@ -15859,6 +15903,10 @@
 
     .xl\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .xl\:grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 

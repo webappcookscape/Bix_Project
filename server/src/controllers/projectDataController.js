@@ -2,12 +2,33 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const fs = require('fs');
 const path = require('path');
+const { resolveSafeUploadPath } = require('../utils/uploadConfig');
+
+const canClientAccessProject = (req, projectId) => {
+    const userRole = (req.user?.role || '').toUpperCase();
+    if (userRole === 'CLIENT') {
+        return req.user.id === projectId;
+    }
+    return true;
+};
+
+const safeDeleteUploadedUrl = (url) => {
+    if (typeof url !== 'string' || !url.startsWith('/uploads/')) return;
+    const filename = url.slice('/uploads/'.length);
+    const resolved = resolveSafeUploadPath(filename);
+    if (resolved && fs.existsSync(resolved.filePath)) {
+        fs.unlinkSync(resolved.filePath);
+    }
+};
 
 // --- IMAGES ---
 
 exports.getImages = async (req, res) => {
     try {
         const { projectId } = req.params;
+        if (!canClientAccessProject(req, projectId)) {
+            return res.status(403).json({ message: 'Access denied' });
+        }
         const images = await prisma.projectImage.findMany({
             where: { projectId },
             orderBy: { createdAt: 'desc' }
@@ -40,11 +61,7 @@ exports.deleteImage = async (req, res) => {
         const { id } = req.params;
         const image = await prisma.projectImage.findUnique({ where: { id } });
         if (image) {
-            // Optional: Delete file from filesystem
-            const filePath = path.join(__dirname, '../../', image.url);
-            if (fs.existsSync(filePath)) {
-                fs.unlinkSync(filePath);
-            }
+            safeDeleteUploadedUrl(image.url);
             await prisma.projectImage.delete({ where: { id } });
         }
         res.json({ message: 'Image deleted' });
@@ -58,6 +75,9 @@ exports.deleteImage = async (req, res) => {
 exports.getDocuments = async (req, res) => {
     try {
         const { projectId } = req.params;
+        if (!canClientAccessProject(req, projectId)) {
+            return res.status(403).json({ message: 'Access denied' });
+        }
         const docs = await prisma.projectDocument.findMany({
             where: { projectId },
             orderBy: { createdAt: 'desc' }
@@ -91,10 +111,7 @@ exports.deleteDocument = async (req, res) => {
         const { id } = req.params;
         const doc = await prisma.projectDocument.findUnique({ where: { id } });
         if (doc) {
-            const filePath = path.join(__dirname, '../../', doc.url);
-            if (fs.existsSync(filePath)) {
-                fs.unlinkSync(filePath);
-            }
+            safeDeleteUploadedUrl(doc.url);
             await prisma.projectDocument.delete({ where: { id } });
         }
         res.json({ message: 'Document deleted' });

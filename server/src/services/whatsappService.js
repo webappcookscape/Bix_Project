@@ -12,12 +12,27 @@ const getCredentials = () => {
     return { token, phoneId };
 };
 
+const sanitizeTemplateText = (value, fallback) => {
+    const cleaned = String(value || '')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    return cleaned || fallback;
+};
+
 /**
- * Sends the cookscape_review_request_media template to a customer
+ * Sends the vistors_review template to a customer
  * @param {string} phoneNumber - Customer phone number (with country code, no +)
- * @param {string} clientName - Customer name for the template parameter
+ * @param {string} clientName - Customer name ({{1}})
+ * @param {string} employeeName - Employee name ({{2}})
+ * @param {string} employeeRole - Employee role ({{3}})
  */
-exports.sendReviewTemplate = async (phoneNumber, clientName) => {
+exports.sendReviewTemplate = async (
+    phoneNumber,
+    clientName,
+    employeeName = 'Cookscape Team',
+    employeeRole = 'Client Relationship Executive'
+) => {
     const { token, phoneId } = getCredentials();
 
     if (!token || !phoneId) {
@@ -25,8 +40,8 @@ exports.sendReviewTemplate = async (phoneNumber, clientName) => {
         return { success: false, error: 'Missing credentials' };
     }
 
-    // Clean phone number: remove +, spaces, dashes.
-    let cleanPhone = phoneNumber.replace(/\D/g, '');
+    // Clean phone number: remove +, spaces, dashes, and leading zeros.
+    let cleanPhone = String(phoneNumber || '').replace(/\D/g, '').replace(/^0+/, '');
     
     // Check for dummy numbers
     const DUMMY_NUMBERS = ['0000000000', '1234567890', '9876543210'];
@@ -39,6 +54,10 @@ exports.sendReviewTemplate = async (phoneNumber, clientName) => {
         cleanPhone = '91' + cleanPhone;
     }
 
+    const safeClientName = sanitizeTemplateText(clientName, 'Valued Client');
+    const safeEmployeeName = sanitizeTemplateText(employeeName, 'Cookscape Team');
+    const safeEmployeeRole = sanitizeTemplateText(employeeRole, 'Client Relationship Executive');
+
     const url = `https://graph.facebook.com/v17.0/${phoneId}/messages`;
 
     const data = {
@@ -46,7 +65,7 @@ exports.sendReviewTemplate = async (phoneNumber, clientName) => {
         to: cleanPhone,
         type: "template",
         template: {
-            name: "cookscape_review_request_media",
+            name: "vistors_review",
             language: {
                 code: "en"
             },
@@ -67,7 +86,19 @@ exports.sendReviewTemplate = async (phoneNumber, clientName) => {
                     parameters: [
                         {
                             type: "text",
-                            text: clientName
+                            text: safeClientName
+                        },
+                        {
+                            type: "text",
+                            text: safeEmployeeName
+                        },
+                        {
+                            type: "text",
+                            text: safeEmployeeRole
+                        },
+                        {
+                            type: "text",
+                            text: "https://g.page/r/Ce50ZRbtKYtnEAE/review"
                         }
                     ]
                 }
@@ -104,8 +135,8 @@ exports.sendPlainTextMessage = async (phoneNumber, message) => {
         return { success: false, error: 'Missing credentials' };
     }
 
-    // Clean phone number: remove +, spaces, dashes.
-    let cleanPhone = phoneNumber.replace(/\D/g, '');
+    // Clean phone number: remove +, spaces, dashes, and leading zeros.
+    let cleanPhone = String(phoneNumber || '').replace(/\D/g, '').replace(/^0+/, '');
     
     if (cleanPhone.length === 10) {
         cleanPhone = '91' + cleanPhone;

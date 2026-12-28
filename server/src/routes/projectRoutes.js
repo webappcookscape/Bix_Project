@@ -1,38 +1,58 @@
 const express = require('express');
 const router = express.Router();
 const projectController = require('../controllers/projectController');
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
+const { authenticate, authorize } = require('../middleware/authMiddleware');
+const { createUploadMiddleware } = require('../utils/uploadConfig');
 
-// Ensure uploads directory exists
-const uploadDir = path.join(__dirname, '../../uploads');
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
+const upload = createUploadMiddleware('any');
 
-// Configure Storage for Project Attachments (similar to uploadRoutes)
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + path.extname(file.originalname));
-    }
-});
+const INTERNAL_ROLES = [
+    'SUPER_ADMIN',
+    'MANAGER',
+    'VIEW_ONLY_ADMIN',
+    'BUSINESS_HEAD',
+    'CLIENT_RELATIONSHIP_EXECUTIVE',
+    'LEAD_OPERATION',
+    'EMPLOYEE',
+    'SITE_SUPERVISOR'
+];
 
-const upload = multer({ storage: storage });
+const PROJECT_CREATORS = [
+    'SUPER_ADMIN',
+    'MANAGER',
+    'BUSINESS_HEAD',
+    'LEAD_OPERATION',
+    'CLIENT_RELATIONSHIP_EXECUTIVE'
+];
 
-router.get('/', projectController.getProjects);
-router.post('/', upload.any(), projectController.createProject); // Allow file uploads on create
-router.post('/bulk', projectController.bulkCreateProjects);
-router.get('/:id', projectController.getProjectById);
-router.put('/:id', upload.any(), projectController.updateProject);
-router.put('/:id/payment', projectController.updateProjectPayment);
-router.get('/:id/payments', projectController.getProjectPayments);
-router.delete('/:id', projectController.deleteProject);
-router.post('/parse-location', projectController.parseLocation);
-// Magic Link
-router.get('/:id/access-link', projectController.generateAccessLink);
+const PROJECT_MANAGERS = [
+    'SUPER_ADMIN',
+    'MANAGER',
+    'BUSINESS_HEAD',
+    'LEAD_OPERATION'
+];
+
+const PAYMENT_MANAGERS = [
+    'SUPER_ADMIN',
+    'MANAGER',
+    'BUSINESS_HEAD'
+];
+
+// Public Magic Link lookup (returns only non-sensitive projectCode/name for client login prefill)
 router.get('/magic-link/:code', projectController.verifyMagicLink);
+
+// Require valid JWT authentication for all remaining project endpoints
+router.use(authenticate);
+
+router.get('/', authorize(...INTERNAL_ROLES), projectController.getProjects);
+router.post('/', authorize(...PROJECT_CREATORS), upload, projectController.createProject); // Allow validated file uploads on create
+router.post('/bulk', authorize(...PROJECT_MANAGERS, 'SITE_SUPERVISOR'), projectController.bulkCreateProjects);
+router.post('/parse-location', authorize(...INTERNAL_ROLES), projectController.parseLocation);
+router.get('/:id/access-link', authorize(...PROJECT_CREATORS), projectController.generateAccessLink);
+router.get('/:id/payments', authorize(...PROJECT_MANAGERS, 'VIEW_ONLY_ADMIN'), projectController.getProjectPayments);
+router.put('/:id/payment', authorize(...PAYMENT_MANAGERS), projectController.updateProjectPayment);
+router.get('/:id', projectController.getProjectById);
+router.put('/:id', authorize(...PROJECT_MANAGERS), upload, projectController.updateProject);
+router.delete('/:id', authorize(...PAYMENT_MANAGERS), projectController.deleteProject);
 
 module.exports = router;

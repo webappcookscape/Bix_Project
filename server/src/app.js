@@ -1,20 +1,42 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-require('dotenv').config();
+const fs = require('fs');
+const { authenticateFileAccess } = require('./middleware/authMiddleware');
+const { resolveSafeUploadPath } = require('./utils/uploadConfig');
 
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
-// Static files
-app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
-    setHeaders: (res, path) => {
-        res.set('Content-Disposition', 'attachment');
+// Authenticated & Hardened File Downloads (/uploads/:filename)
+app.get('/uploads/:filename', authenticateFileAccess, (req, res) => {
+    const resolved = resolveSafeUploadPath(req.params.filename);
+    if (!resolved) {
+        return res.status(400).json({ message: 'Invalid or disallowed file request' });
     }
-}));
+
+    if (!fs.existsSync(resolved.filePath)) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    res.set({
+        'Content-Type': resolved.contentType,
+        'Content-Disposition': `attachment; filename="${resolved.safeName}"`,
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
+        'Cache-Control': 'private, no-store'
+    });
+
+    return res.sendFile(resolved.filePath);
+});
+
+app.use('/uploads', authenticateFileAccess, (req, res) => {
+    return res.status(403).json({ message: 'Access denied' });
+});
 
 // Routes
 const authRoutes = require('./routes/authRoutes');

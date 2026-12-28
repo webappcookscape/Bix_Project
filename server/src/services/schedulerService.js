@@ -169,6 +169,9 @@ const checkPendingReviewRequests = async () => {
                         }
                     }
                 ]
+            },
+            include: {
+                cre: { select: { id: true, name: true, role: true } }
             }
         });
 
@@ -179,8 +182,26 @@ const checkPendingReviewRequests = async () => {
 
         console.log(`[Scheduler] Found ${pendingRequests.length} pending review requests.`);
 
+        const formatRole = (role) => {
+            const map = {
+                CLIENT_RELATIONSHIP_EXECUTIVE: 'CRE',
+                BUSINESS_HEAD: 'Business Head',
+                LEAD_OPERATION: 'Lead Operation',
+                SITE_SUPERVISOR: 'AE',
+                SUPER_ADMIN: 'Admin',
+                MANAGER: 'Manager',
+                EMPLOYEE: 'Employee'
+            };
+            return map[(role || '').toUpperCase()] || role || 'CRE';
+        };
+
         for (const entry of pendingRequests) {
-            const result = await sendReviewTemplate(entry.contactNumber, entry.clientName);
+            const result = await sendReviewTemplate(
+                entry.contactNumber,
+                entry.clientName,
+                entry.cre?.name,
+                formatRole(entry.cre?.role)
+            );
             if (result.success) {
                 await prisma.walkinHubEntry.update({
                     where: { id: entry.id },

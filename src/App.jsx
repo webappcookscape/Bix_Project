@@ -25,6 +25,7 @@ import {
     getStoredUser,
     hasAllowedRole,
 } from './shared/utils/auth';
+import api from './shared/utils/axios';
 
 // Smart Redirect Component
 const RootRedirect = () => {
@@ -62,6 +63,20 @@ const RequireClientAuth = ({ children }) => {
 const AuthEventBridge = () => {
     const navigate = useNavigate();
     const location = useLocation();
+    const lastSyncedTokenRef = React.useRef(null);
+
+    React.useEffect(() => {
+        const isClientArea = location.pathname.startsWith("/client");
+        const activeToken = isClientArea ? getClientToken() : getInternalToken();
+        if (activeToken && lastSyncedTokenRef.current !== activeToken) {
+            lastSyncedTokenRef.current = activeToken;
+            api.post("/auth/session-cookie").catch(() => {
+                lastSyncedTokenRef.current = null;
+            });
+        } else if (!activeToken) {
+            lastSyncedTokenRef.current = null;
+        }
+    }, [location.pathname]);
 
     React.useEffect(() => {
         const handleAuthError = () => {

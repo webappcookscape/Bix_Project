@@ -64,46 +64,91 @@ const pickSupportedProjectFields = (data, allowedFields) => {
         }, {});
 };
 
-// Get all projects
-// Get all projects (Optional: Filter by employee)
+const PROJECT_SAFE_INCLUDE = {
+    tasks: true,
+    assignedEmployees: {
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            department: true,
+            phone: true,
+            status: true
+        }
+    },
+    businessHead: { select: { id: true, name: true, email: true } },
+    fa: { select: { id: true, name: true, email: true } },
+    la: { select: { id: true, name: true, email: true } }
+};
 
+const SCOPED_STAFF_ROLES = new Set(['EMPLOYEE', 'SITE_SUPERVISOR']);
+
+const sanitizeProject = (project) => {
+    if (!project) return project;
+    const { clientPassword, ...safeProject } = project;
+    if (Array.isArray(safeProject.assignedEmployees)) {
+        safeProject.assignedEmployees = safeProject.assignedEmployees.map((emp) => {
+            if (!emp) return emp;
+            const { passwordHash, resetOTP, resetOTPExpires, ...safeEmp } = emp;
+            return safeEmp;
+        });
+    }
+    return safeProject;
+};
+
+const isStaffAssignedToProject = (project, userId) => {
+    if (!project || !userId) return false;
+    return (
+        project.faId === userId ||
+        project.laId === userId ||
+        project.businessHeadId === userId ||
+        (Array.isArray(project.assignedEmployees) && project.assignedEmployees.some((emp) => emp.id === userId)) ||
+        (Array.isArray(project.tasks) && project.tasks.some((task) => task.employeeId === userId))
+    );
+};
+
+// Get all projects (Authenticated; staff roles scoped to assigned projects)
 exports.getProjects = async (req, res) => {
     try {
-        const { employeeId } = req.query;
+        const userRole = (req.user?.role || '').toUpperCase();
+        if (userRole === 'CLIENT') {
+            return res.status(403).json({ message: 'Access denied' });
+        }
+
+        const requestedEmployeeId = req.query.employeeId;
+        const effectiveEmployeeId = SCOPED_STAFF_ROLES.has(userRole) ? req.user.id : requestedEmployeeId;
 
         const filter = {};
-        if (employeeId) {
+        if (effectiveEmployeeId) {
             filter.OR = [
                 {
                     assignedEmployees: {
                         some: {
-                            id: employeeId
+                            id: effectiveEmployeeId
                         }
                     }
                 },
                 {
                     tasks: {
                         some: {
-                            employeeId: employeeId
+                            employeeId: effectiveEmployeeId
                         }
                     }
-                }
+                },
+                { faId: effectiveEmployeeId },
+                { laId: effectiveEmployeeId },
+                { businessHeadId: effectiveEmployeeId }
             ];
         }
 
         const projects = await prisma.project.findMany({
             where: filter,
-            include: {
-                tasks: true,
-                assignedEmployees: true,
-                businessHead: { select: { id: true, name: true, email: true } },
-                fa: { select: { id: true, name: true, email: true } },
-                la: { select: { id: true, name: true, email: true } }
-            } // Include tasks for stats and related users
+            include: PROJECT_SAFE_INCLUDE
         });
-        res.json(projects);
+        res.json(projects.map(sanitizeProject));
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: 'Failed to fetch projects' });
     }
 };
 
@@ -218,13 +263,7 @@ exports.createProject = async (req, res) => {
 
         const project = await prisma.project.create({
             data: prismaData,
-            include: {
-                tasks: true,
-                assignedEmployees: true,
-                businessHead: { select: { id: true, name: true, email: true } },
-                fa: { select: { id: true, name: true, email: true } },
-                la: { select: { id: true, name: true, email: true } }
-            } // Include for consistency
+            include: PROJECT_SAFE_INCLUDE
         });
 
         // Seed Predefined Tasks
@@ -279,7 +318,7 @@ exports.createProject = async (req, res) => {
             }
         }
 
-        res.status(201).json(project);
+        res.status(201).json(sanitizeProject(project));
     } catch (error) {
         if (error.code === 'P2002') {
             const target = error.meta?.target || [];
@@ -289,23 +328,30 @@ exports.createProject = async (req, res) => {
     }
 };
 
-// Get single project
+// Get single project (Authenticated + Object-level authorization)
 exports.getProjectById = async (req, res) => {
     try {
+        const userRole = (req.user?.role || '').toUpperCase();
+
+        // Clients may only view their own authenticated project
+        if (userRole === 'CLIENT' && req.params.id !== req.user.id) {
+            return res.status(403).json({ message: 'Access denied' });
+        }
+
         const project = await prisma.project.findUnique({
             where: { id: req.params.id },
-            include: {
-                tasks: true,
-                assignedEmployees: true,
-                businessHead: { select: { id: true, name: true, email: true } },
-                fa: { select: { id: true, name: true, email: true } },
-                la: { select: { id: true, name: true, email: true } }
-            }
+            include: PROJECT_SAFE_INCLUDE
         });
         if (!project) return res.status(404).json({ message: 'Project not found' });
-        res.json(project);
+
+        // Employees and site supervisors may only view projects assigned to them
+        if (SCOPED_STAFF_ROLES.has(userRole) && !isStaffAssignedToProject(project, req.user.id)) {
+            return res.status(403).json({ message: 'Access denied' });
+        }
+
+        res.json(sanitizeProject(project));
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ error: 'Failed to fetch project' });
     }
 };
 
@@ -417,13 +463,7 @@ exports.updateProject = async (req, res) => {
         const project = await prisma.project.update({
             where: { id: req.params.id },
             data: projectData,
-            include: {
-                tasks: true,
-                assignedEmployees: true,
-                businessHead: { select: { id: true, name: true, email: true } },
-                fa: { select: { id: true, name: true, email: true } },
-                la: { select: { id: true, name: true, email: true } }
-            } // Include for consistency
+            include: PROJECT_SAFE_INCLUDE
         });
 
         const sendEmail = req.body.sendEmail === 'true' || req.body.sendEmail === true;
@@ -459,16 +499,14 @@ exports.updateProject = async (req, res) => {
             }
         }
 
-        res.json(project);
+        res.json(sanitizeProject(project));
     } catch (error) {
         console.error("PRISMA UPDATE ERROR", error);
-        console.error("FAILED DATA PAYLOAD:", JSON.stringify(req.body, null, 2));
         if (error.code === 'P2002') {
             const target = error.meta?.target || [];
             return res.status(400).json({ error: `Unique constraint failed: A project with this ${target.join(', ')} already exists.` });
         }
-        // Send the stringified data in the error message so we can see it in the frontend alert
-        res.status(400).json({ error: error.message + "\n\nPayload: " + JSON.stringify(req.body) });
+        res.status(400).json({ error: error.message });
     }
 };
 
@@ -522,8 +560,7 @@ exports.updateProjectPayment = async (req, res) => {
             })
         ]);
 
-        console.log("Payment updated successfully:", result);
-        res.json({ message: "Payment recorded and project phase updated", project: result[0] });
+        res.json({ message: "Payment recorded and project phase updated", project: sanitizeProject(result[0]) });
 
     } catch (error) {
         console.error("Payment Update Error (Detailed):", error);
@@ -531,7 +568,7 @@ exports.updateProjectPayment = async (req, res) => {
         if (error.code === 'P2025') {
             return res.status(404).json({ error: "Project not found" });
         }
-        res.status(500).json({ error: error.message, stack: error.stack });
+        res.status(500).json({ error: "Failed to update project payment" });
     }
 };
 
@@ -552,7 +589,7 @@ exports.getProjectPayments = async (req, res) => {
         res.json(payments);
     } catch (error) {
         console.error("Get Payment History Error:", error);
-        res.status(500).json({ error: error.message, stack: error.stack });
+        res.status(500).json({ error: "Failed to fetch payment history" });
     }
 };
 
@@ -650,16 +687,13 @@ exports.verifyMagicLink = async (req, res) => {
             return res.status(410).json({ message: 'Link has expired' });
         }
 
-        // Return Project Data (Same as login response)
-        const token = jwt.sign(
-            { id: magicLink.projectId, role: 'CLIENT', projectCode: magicLink.project.projectCode, name: magicLink.project.name },
-            JWT_SECRET,
-            { expiresIn: '7d' }
-        );
-
+        // Return ONLY non-sensitive project identifier for ClientLogin prefill
+        // (Client still authenticates with project password via /api/client/login)
         res.json({
-            token,
-            project: magicLink.project
+            project: {
+                projectCode: magicLink.project.projectCode,
+                name: magicLink.project.name
+            }
         });
 
     } catch (error) {
