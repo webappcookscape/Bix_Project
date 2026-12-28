@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { formatDate, formatTime } from "../../../../shared/utils/dateFormatter";
+import { formatTime } from "../../../../shared/utils/dateFormatter";
 import { CheckCheck, Check, ArrowLeft } from "lucide-react";
 import MessageInput from "./MessageInput";
 import axios from "../../../../shared/utils/axios.js";
@@ -12,8 +12,8 @@ const ChatBody = ({ chat, setActiveChat }) => {
     if (!chat?.projectId) return;
     try {
       setLoading(true);
-      const res = await axios.get(`/chat/${chat.projectId}`);
-      setMessages(res.data);
+      const res = await axios.get(`/messages/${chat.projectId}`);
+      setMessages(res.data.map(m => ({ ...m, text: m.content })));
     } catch (err) {
       console.error("Error fetching messages:", err);
     } finally {
@@ -36,11 +36,11 @@ const ChatBody = ({ chat, setActiveChat }) => {
 
   const handleSend = async (msgText) => {
     try {
-      const res = await axios.post("/chat", {
-        text: msgText,
+      const res = await axios.post("/messages", {
+        content: msgText,
         projectId: chat.projectId
       });
-      setMessages((prev) => [...prev, res.data]);
+      setMessages((prev) => [...prev, { ...res.data, text: res.data.content }]);
     } catch (err) {
       console.error("Error sending message:", err);
     }
@@ -52,7 +52,7 @@ const ChatBody = ({ chat, setActiveChat }) => {
     const diff = Math.floor((today - new Date(date.setHours(0, 0, 0, 0))) / (1000 * 60 * 60 * 24));
     if (diff === 0) return "Today";
     if (diff === 1) return "Yesterday";
-    return formatDate(date);
+    return date.toLocaleDateString();
   };
 
   // Render messages with date separators and nicer bubbles
