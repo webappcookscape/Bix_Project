@@ -57,7 +57,7 @@ export const AppProvider = ({ children }) => {
       setEmployees((prev) => [...prev, res.data]);
     } catch (err) {
       console.error("Error adding employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error adding employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error adding employee";
       alert(msg);
     }
   };
@@ -76,7 +76,7 @@ export const AppProvider = ({ children }) => {
         password, // Add password to destructuring
       } = updates;
 
-      const payload = { name, email, phone, department, role, status, joinedAt };
+      const payload = { name, email, phone, department, role, status };
       if (password) payload.password = password; // Add to payload if present
 
       const res = await axios.put(`/employees/${id}`, payload, {
@@ -85,7 +85,7 @@ export const AppProvider = ({ children }) => {
       setEmployees((prev) => prev.map((e) => (e.id === id ? res.data : e)));
     } catch (err) {
       console.error("Error updating employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error updating employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error updating employee";
       alert(msg);
     }
   };
@@ -96,7 +96,7 @@ export const AppProvider = ({ children }) => {
       setEmployees((prev) => prev.filter((e) => e.id !== id));
     } catch (err) {
       console.error("Error deleting employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error deleting employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error deleting employee";
       alert(msg);
     }
   };

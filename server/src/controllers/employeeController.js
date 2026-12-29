@@ -72,16 +72,52 @@ exports.getEmployees = async (req, res) => {
 // Create new employee
 exports.createEmployee = async (req, res) => {
     try {
-        const { password, ...data } = req.body;
+        const { password, name, email, phone, department, role, status } = req.body;
+
+        if (!name || !email) {
+            return res.status(400).json({ message: 'Name and email are required.', error: 'Name and email are required.' });
+        }
+
+        const normalizedEmail = String(email).trim().toLowerCase();
+        const normalizedRole = (role || 'EMPLOYEE').toUpperCase();
+        const normalizedStatus = (status || 'ACTIVE').toUpperCase();
 
         // Hash password if provided, else use default 'cookscape123'
         const passwordHash = await bcrypt.hash(password || 'cookscape123', 10);
 
+        // If a soft-deleted user exists with this email, reactivate instead of failing unique constraint
+        const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+        if (existing) {
+            if (existing.status === 'DELETED') {
+                const reactivated = await prisma.user.update({
+                    where: { id: existing.id },
+                    data: {
+                        name: String(name).trim(),
+                        phone: phone ? String(phone).trim() : null,
+                        department: department ? String(department).trim() : null,
+                        role: normalizedRole,
+                        status: normalizedStatus,
+                        passwordHash
+                    }
+                });
+                const { passwordHash: _, ...result } = reactivated;
+                return res.status(201).json(result);
+            }
+            return res.status(400).json({
+                message: `An employee with email ${normalizedEmail} already exists.`,
+                error: `An employee with email ${normalizedEmail} already exists.`
+            });
+        }
+
         const employee = await prisma.user.create({
             data: {
-                ...data,
+                name: String(name).trim(),
+                email: normalizedEmail,
+                phone: phone ? String(phone).trim() : null,
+                department: department ? String(department).trim() : null,
                 passwordHash,
-                role: data.role || 'EMPLOYEE'
+                role: normalizedRole,
+                status: normalizedStatus
             }
         });
 
@@ -89,15 +125,25 @@ exports.createEmployee = async (req, res) => {
         const { passwordHash: _, ...result } = employee;
         res.status(201).json(result);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        if (error.code === 'P2002') {
+            return res.status(400).json({ message: 'An employee with this email already exists.', error: 'An employee with this email already exists.' });
+        }
+        res.status(400).json({ message: error.message, error: error.message });
     }
 };
 
 // Update employee
 exports.updateEmployee = async (req, res) => {
     try {
-        const { password, ...data } = req.body;
-        const updateData = { ...data };
+        const { password, name, email, phone, department, role, status } = req.body;
+        const updateData = {};
+
+        if (name !== undefined) updateData.name = String(name).trim();
+        if (email !== undefined) updateData.email = String(email).trim().toLowerCase();
+        if (phone !== undefined) updateData.phone = phone ? String(phone).trim() : null;
+        if (department !== undefined) updateData.department = department ? String(department).trim() : null;
+        if (role !== undefined) updateData.role = String(role).toUpperCase();
+        if (status !== undefined) updateData.status = String(status).toUpperCase();
 
         if (password) {
             updateData.passwordHash = await bcrypt.hash(password, 10);
@@ -111,7 +157,10 @@ exports.updateEmployee = async (req, res) => {
         const { passwordHash: _, ...result } = employee;
         res.json(result);
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        if (error.code === 'P2002') {
+            return res.status(400).json({ message: 'An employee with this email already exists.', error: 'An employee with this email already exists.' });
+        }
+        res.status(400).json({ message: error.message, error: error.message });
     }
 };
 
