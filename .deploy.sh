@@ -44,9 +44,15 @@ echo -e "${BLUE}⚙️  Syncing Backend & Database...${NC}"
 cd server
 npm install
 
-# Load backend environment for Prisma and database scripts
+# Load backend environment safely (handles unquoted values with spaces)
 set -a
-source .env
+while IFS='=' read -r key val; do
+  [[ -z "$key" || "$key" =~ ^# || -z "$val" ]] && continue
+  val="${val%$'\r'}"
+  val="${val#\"}"
+  val="${val%\"}"
+  export "$key=$val"
+done < .env
 set +a
 
 # Run the ROBUST database update script
