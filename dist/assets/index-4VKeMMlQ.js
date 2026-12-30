@@ -129801,6 +129801,9 @@ const LiveChat = () => {
   const [editDraft, setEditDraft] = reactExports.useState("");
   const [deleteModalMsg, setDeleteModalMsg] = reactExports.useState(null);
   const [previewImageUrl, setPreviewImageUrl] = reactExports.useState(null);
+  const [newChatOpen, setNewChatOpen] = reactExports.useState(false);
+  const [newContactForm, setNewContactForm] = reactExports.useState({ name: "", phone: "" });
+  const [sendingTemplate, setSendingTemplate] = reactExports.useState(false);
   const messagesContainerRef = reactExports.useRef(null);
   const messageRefs = reactExports.useRef({});
   const isNearBottomRef = reactExports.useRef(true);
@@ -129916,6 +129919,46 @@ const LiveChat = () => {
       zt.error("Failed to update bot status");
     } finally {
       setTogglingBot(false);
+    }
+  };
+  const handleSendTemplate = async (targetContact = selectedContact) => {
+    if (isReadOnly || !targetContact || sendingTemplate) return;
+    try {
+      setSendingTemplate(true);
+      const res = await api.post("/chats/send-template", {
+        contactId: targetContact.id
+      });
+      if (res.data?.message && selectedContact?.id === targetContact.id) {
+        setMessages((prev) => [...prev, res.data.message]);
+        isNearBottomRef.current = true;
+        setTimeout(() => scrollToBottom(true), 50);
+      }
+      zt.success("vistors_review template sent!");
+      fetchChats(true);
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to send vistors_review template");
+    } finally {
+      setSendingTemplate(false);
+    }
+  };
+  const handleCreateContact = async (e3, sendTemplateToo = false) => {
+    e3.preventDefault();
+    if (isReadOnly || !newContactForm.phone.trim()) return;
+    try {
+      const res = await api.post("/chats/contacts", newContactForm);
+      const created = res.data;
+      setContacts((prev) => {
+        const without = prev.filter((c2) => c2.id !== created.id);
+        return [created, ...without];
+      });
+      setSelectedContact(created);
+      setNewChatOpen(false);
+      setNewContactForm({ name: "", phone: "" });
+      if (sendTemplateToo) {
+        await handleSendTemplate(created);
+      }
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to create contact");
     }
   };
   const handleSendMessage = async (e3) => {
@@ -130117,21 +130160,33 @@ const LiveChat = () => {
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-bold text-slate-400", children: "WhatsApp Cloud API" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          "button",
-          {
-            type: "button",
-            onClick: handleToggleBot,
-            disabled: isReadOnly || togglingBot,
-            title: isReadOnly ? "Read-only access" : "Toggle global auto-reply bot",
-            className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition ${botEnabled ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-200"} ${isReadOnly ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:opacity-90"}`,
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { className: "w-3.5 h-3.5" }),
-              "Bot: ",
-              botEnabled ? "ON" : "OFF"
-            ]
-          }
-        )
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+          !isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setNewChatOpen(true),
+              title: "Start new WhatsApp chat",
+              className: "p-1.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 transition shadow-sm",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { className: "w-3.5 h-3.5" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: handleToggleBot,
+              disabled: isReadOnly || togglingBot,
+              title: isReadOnly ? "Read-only access" : "Toggle global auto-reply bot",
+              className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition ${botEnabled ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-200"} ${isReadOnly ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:opacity-90"}`,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { className: "w-3.5 h-3.5" }),
+                "Bot: ",
+                botEnabled ? "ON" : "OFF"
+              ]
+            }
+          )
+        ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3 border-b border-slate-100 space-y-2.5", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
@@ -130233,7 +130288,22 @@ const LiveChat = () => {
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-slate-500", children: selectedContact.phone })
           ] })
         ] }),
-        isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider", children: "Read Only" })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+          !isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              onClick: () => handleSendTemplate(selectedContact),
+              disabled: sendingTemplate,
+              className: "flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[10px] font-black uppercase tracking-wider transition disabled:opacity-50",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { className: "w-3.5 h-3.5" }),
+                sendingTemplate ? "Sending..." : "Send vistors_review"
+              ]
+            }
+          ),
+          isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider", children: "Read Only" })
+        ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "div",
@@ -130486,6 +130556,70 @@ const LiveChat = () => {
               disabled: !composerText.trim() || sending,
               className: "p-2.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm",
               children: /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "w-4 h-4" })
+            }
+          )
+        ] })
+      ] })
+    ] }) }),
+    newChatOpen && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-black text-slate-900", children: "New WhatsApp Chat" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setNewChatOpen(false),
+            className: "p-1 text-slate-400 hover:text-slate-600",
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { onSubmit: (e3) => handleCreateContact(e3, false), className: "space-y-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-[10px] font-black text-slate-500 uppercase tracking-wider", children: "Client Name" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "text",
+              value: newContactForm.name,
+              onChange: (e3) => setNewContactForm({ ...newContactForm, name: e3.target.value }),
+              placeholder: "e.g. Aravind",
+              className: "w-full mt-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-[10px] font-black text-slate-500 uppercase tracking-wider", children: "WhatsApp Phone *" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "tel",
+              required: true,
+              value: newContactForm.phone,
+              onChange: (e3) => setNewContactForm({ ...newContactForm, phone: e3.target.value }),
+              placeholder: "e.g. 9876543210",
+              className: "w-full mt-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-2 pt-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: (e3) => handleCreateContact(e3, true),
+              disabled: !newContactForm.phone.trim() || sendingTemplate,
+              className: "w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition",
+              children: "Create & Send vistors_review Template"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "submit",
+              disabled: !newContactForm.phone.trim(),
+              className: "w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 disabled:opacity-50 transition",
+              children: "Open Chat Only"
             }
           )
         ] })

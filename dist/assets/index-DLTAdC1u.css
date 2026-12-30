@@ -6271,8 +6271,16 @@
       background-color: var(--color-emerald-50);
     }
 
+    .hover\:bg-emerald-100:hover {
+      background-color: var(--color-emerald-100);
+    }
+
     .hover\:bg-emerald-600:hover {
       background-color: var(--color-emerald-600);
+    }
+
+    .hover\:bg-emerald-700:hover {
+      background-color: var(--color-emerald-700);
     }
 
     .hover\:bg-gray-50:hover {
@@ -14708,8 +14716,16 @@
       background-color: var(--color-emerald-50);
     }
 
+    .hover\:bg-emerald-100:hover {
+      background-color: var(--color-emerald-100);
+    }
+
     .hover\:bg-emerald-600:hover {
       background-color: var(--color-emerald-600);
+    }
+
+    .hover\:bg-emerald-700:hover {
+      background-color: var(--color-emerald-700);
     }
 
     .hover\:bg-gray-50:hover {

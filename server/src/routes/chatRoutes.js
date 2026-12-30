@@ -27,8 +27,10 @@ router.post('/bot-status', authorize(...WRITE_ROLES), chatController.setBotStatu
 router.get('/campaigns', authorize(...READ_ROLES), chatController.getCampaigns);
 
 router.get('/', authorize(...READ_ROLES), chatController.getChats);
+router.post('/contacts', authorize(...WRITE_ROLES), chatController.upsertContact);
 router.get('/:contactId/messages', authorize(...READ_ROLES), chatController.getMessages);
 router.post('/send', authorize(...WRITE_ROLES), chatController.sendMessage);
+router.post('/send-template', authorize(...WRITE_ROLES), chatController.sendVisitorsReviewTemplate);
 router.post('/react', authorize(...WRITE_ROLES), chatController.reactToMessage);
 router.put('/messages/:id', authorize(...WRITE_ROLES), chatController.editMessage);
 router.delete('/messages/:id', authorize(...WRITE_ROLES), chatController.deleteMessage);

@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { getPool } = require('../db/chatDb');
 
 /**
  * WhatsApp Service for Unified Cookscape
@@ -58,7 +59,7 @@ exports.sendReviewTemplate = async (
     const safeEmployeeName = sanitizeTemplateText(employeeName, 'Cookscape Team');
     const safeEmployeeRole = sanitizeTemplateText(employeeRole, 'Client Relationship Executive');
 
-    const url = `https://graph.facebook.com/v17.0/${phoneId}/messages`;
+    const url = `https://graph.facebook.com/v22.0/${phoneId}/messages`;
 
     const data = {
         messaging_product: "whatsapp",
@@ -115,6 +116,39 @@ exports.sendReviewTemplate = async (
         });
 
         console.log(`[WhatsApp] Template sent to ${cleanPhone}:`, response.data);
+
+        // Log vistors_review template message into Live Chat tables
+        try {
+            const db = getPool();
+            const contactRes = await db.query(
+                `INSERT INTO contacts (name, phone, bot_enabled)
+                 VALUES ($1, $2, true)
+                 ON CONFLICT (phone) DO UPDATE
+                 SET name = COALESCE(NULLIF(contacts.name, ''), EXCLUDED.name),
+                     updated_at = CURRENT_TIMESTAMP
+                 RETURNING id`,
+                [safeClientName, cleanPhone]
+            );
+            const contactId = contactRes.rows[0]?.id;
+            const waMessageId = response.data?.messages?.[0]?.id || `tpl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            const summary = `[Template: vistors_review]\nClient: ${safeClientName}\nHandled by: ${safeEmployeeName} (${safeEmployeeRole})\nReview Link: https://g.page/r/Ce50ZRbtKYtnEAE/review`;
+
+            if (contactId) {
+                await db.query(
+                    `INSERT INTO chat_messages (contact_id, direction, type, content, status, message_id, is_read)
+                     VALUES ($1, 'outbound', 'text', $2, 'sent', $3, true)
+                     ON CONFLICT (message_id) DO NOTHING`,
+                    [contactId, summary, waMessageId]
+                );
+                await db.query(
+                    `UPDATE contacts SET last_message = $1, last_message_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+                    [`📋 vistors_review sent`, contactId]
+                );
+            }
+        } catch (dbErr) {
+            console.warn('[WhatsApp] Failed to log template to Live Chat DB:', dbErr.message);
+        }
+
         return { success: true, data: response.data };
     } catch (error) {
         console.error(`[WhatsApp] Error sending template to ${cleanPhone}:`, error.response?.data || error.message);
@@ -142,7 +176,7 @@ exports.sendPlainTextMessage = async (phoneNumber, message) => {
         cleanPhone = '91' + cleanPhone;
     }
 
-    const url = `https://graph.facebook.com/v17.0/${phoneId}/messages`;
+    const url = `https://graph.facebook.com/v22.0/${phoneId}/messages`;
 
     const data = {
         messaging_product: "whatsapp",

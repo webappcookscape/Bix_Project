@@ -1,5 +1,6 @@
 const { getPool } = require('../db/chatDb');
 const whatsappCloud = require('../services/whatsappCloudService');
+const { sendReviewTemplate } = require('../services/whatsappService');
 
 const getMessagePreview = (type, content) => {
     if (type === 'image') return '📷 Image';
@@ -298,5 +299,70 @@ exports.setBotStatus = async (req, res) => {
     } catch (error) {
         console.error('[LiveChat] setBotStatus error:', error);
         res.status(500).json({ error: 'Failed to update bot status' });
+    }
+};
+
+exports.upsertContact = async (req, res) => {
+    try {
+        const db = getPool();
+        const { name, phone } = req.body;
+        const cleanPhone = whatsappCloud.normalizePhone(phone);
+
+        if (!cleanPhone || cleanPhone.length < 10) {
+            return res.status(400).json({ error: 'Valid phone number is required' });
+        }
+
+        const cleanName = String(name || cleanPhone).trim();
+        const result = await db.query(
+            `INSERT INTO contacts (name, phone, bot_enabled)
+             VALUES ($1, $2, true)
+             ON CONFLICT (phone) DO UPDATE
+             SET name = COALESCE(NULLIF($1, ''), contacts.name),
+                 updated_at = CURRENT_TIMESTAMP
+             RETURNING *, 0::int AS unread_count`,
+            [cleanName, cleanPhone]
+        );
+
+        res.status(201).json(result.rows[0]);
+    } catch (error) {
+        console.error('[LiveChat] upsertContact error:', error);
+        res.status(500).json({ error: 'Failed to create contact' });
+    }
+};
+
+exports.sendVisitorsReviewTemplate = async (req, res) => {
+    try {
+        const db = getPool();
+        const { contactId, employeeName, employeeRole } = req.body;
+        const parsedContactId = parseInt(contactId, 10);
+
+        if (Number.isNaN(parsedContactId)) {
+            return res.status(400).json({ error: 'Valid contactId is required' });
+        }
+
+        const contactRes = await db.query('SELECT id, name, phone FROM contacts WHERE id = $1', [parsedContactId]);
+        const contact = contactRes.rows[0];
+        if (!contact || !contact.phone) {
+            return res.status(404).json({ error: 'Contact with valid phone not found' });
+        }
+
+        const empName = employeeName || req.user?.name || 'Cookscape Team';
+        const empRole = employeeRole || ((req.user?.role || '').toUpperCase() === 'CLIENT_RELATIONSHIP_EXECUTIVE' ? 'CRE' : 'Cookscape Team');
+
+        const result = await sendReviewTemplate(contact.phone, contact.name || 'Valued Client', empName, empRole);
+        if (!result.success) {
+            const errMsg = result.error?.error?.message || result.error?.message || (typeof result.error === 'string' ? result.error : 'Failed to send vistors_review template');
+            return res.status(502).json({ error: errMsg });
+        }
+
+        const messagesRes = await db.query(
+            `SELECT * FROM chat_messages WHERE contact_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1`,
+            [parsedContactId]
+        );
+
+        res.status(201).json({ success: true, message: messagesRes.rows[0] || null, data: result.data });
+    } catch (error) {
+        console.error('[LiveChat] sendVisitorsReviewTemplate error:', error);
+        res.status(500).json({ error: 'Failed to send vistors_review template' });
     }
 };

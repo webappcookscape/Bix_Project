@@ -17,7 +17,9 @@ import {
     X,
     ChevronLeft,
     MoreVertical,
-    MessageSquare
+    MessageSquare,
+    Plus,
+    Sparkles
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -84,6 +86,9 @@ const LiveChat = () => {
     const [editDraft, setEditDraft] = useState('');
     const [deleteModalMsg, setDeleteModalMsg] = useState(null);
     const [previewImageUrl, setPreviewImageUrl] = useState(null);
+    const [newChatOpen, setNewChatOpen] = useState(false);
+    const [newContactForm, setNewContactForm] = useState({ name: '', phone: '' });
+    const [sendingTemplate, setSendingTemplate] = useState(false);
 
     const messagesContainerRef = useRef(null);
     const messageRefs = useRef({});
@@ -217,6 +222,48 @@ const LiveChat = () => {
             toast.error('Failed to update bot status');
         } finally {
             setTogglingBot(false);
+        }
+    };
+
+    const handleSendTemplate = async (targetContact = selectedContact) => {
+        if (isReadOnly || !targetContact || sendingTemplate) return;
+        try {
+            setSendingTemplate(true);
+            const res = await api.post('/chats/send-template', {
+                contactId: targetContact.id
+            });
+            if (res.data?.message && selectedContact?.id === targetContact.id) {
+                setMessages((prev) => [...prev, res.data.message]);
+                isNearBottomRef.current = true;
+                setTimeout(() => scrollToBottom(true), 50);
+            }
+            toast.success('vistors_review template sent!');
+            fetchChats(true);
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to send vistors_review template');
+        } finally {
+            setSendingTemplate(false);
+        }
+    };
+
+    const handleCreateContact = async (e, sendTemplateToo = false) => {
+        e.preventDefault();
+        if (isReadOnly || !newContactForm.phone.trim()) return;
+        try {
+            const res = await api.post('/chats/contacts', newContactForm);
+            const created = res.data;
+            setContacts((prev) => {
+                const without = prev.filter((c) => c.id !== created.id);
+                return [created, ...without];
+            });
+            setSelectedContact(created);
+            setNewChatOpen(false);
+            setNewContactForm({ name: '', phone: '' });
+            if (sendTemplateToo) {
+                await handleSendTemplate(created);
+            }
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to create contact');
         }
     };
 
@@ -457,20 +504,32 @@ const LiveChat = () => {
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={handleToggleBot}
-                        disabled={isReadOnly || togglingBot}
-                        title={isReadOnly ? 'Read-only access' : 'Toggle global auto-reply bot'}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition ${
-                            botEnabled
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-slate-100 text-slate-500 border-slate-200'
-                        } ${isReadOnly ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'}`}
-                    >
-                        <Bot className="w-3.5 h-3.5" />
-                        Bot: {botEnabled ? 'ON' : 'OFF'}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        {!isReadOnly && (
+                            <button
+                                type="button"
+                                onClick={() => setNewChatOpen(true)}
+                                title="Start new WhatsApp chat"
+                                className="p-1.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 transition shadow-sm"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={handleToggleBot}
+                            disabled={isReadOnly || togglingBot}
+                            title={isReadOnly ? 'Read-only access' : 'Toggle global auto-reply bot'}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition ${
+                                botEnabled
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : 'bg-slate-100 text-slate-500 border-slate-200'
+                            } ${isReadOnly ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'}`}
+                        >
+                            <Bot className="w-3.5 h-3.5" />
+                            Bot: {botEnabled ? 'ON' : 'OFF'}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Search & Filters */}
@@ -613,11 +672,24 @@ const LiveChat = () => {
                                     <p className="text-[11px] text-slate-500">{selectedContact.phone}</p>
                                 </div>
                             </div>
-                            {isReadOnly && (
-                                <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">
-                                    Read Only
-                                </span>
-                            )}
+                            <div className="flex items-center gap-2">
+                                {!isReadOnly && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSendTemplate(selectedContact)}
+                                        disabled={sendingTemplate}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[10px] font-black uppercase tracking-wider transition disabled:opacity-50"
+                                    >
+                                        <Sparkles className="w-3.5 h-3.5" />
+                                        {sendingTemplate ? 'Sending...' : 'Send vistors_review'}
+                                    </button>
+                                )}
+                                {isReadOnly && (
+                                    <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">
+                                        Read Only
+                                    </span>
+                                )}
+                            </div>
                         </div>
 
                         {/* Messages List */}
@@ -915,6 +987,64 @@ const LiveChat = () => {
                     </>
                 )}
             </div>
+
+            {/* New Chat / Contact Modal */}
+            {newChatOpen && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-base font-black text-slate-900">New WhatsApp Chat</h3>
+                            <button
+                                type="button"
+                                onClick={() => setNewChatOpen(false)}
+                                className="p-1 text-slate-400 hover:text-slate-600"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <form onSubmit={(e) => handleCreateContact(e, false)} className="space-y-3">
+                            <div>
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider">Client Name</label>
+                                <input
+                                    type="text"
+                                    value={newContactForm.name}
+                                    onChange={(e) => setNewContactForm({ ...newContactForm, name: e.target.value })}
+                                    placeholder="e.g. Aravind"
+                                    className="w-full mt-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider">WhatsApp Phone *</label>
+                                <input
+                                    type="tel"
+                                    required
+                                    value={newContactForm.phone}
+                                    onChange={(e) => setNewContactForm({ ...newContactForm, phone: e.target.value })}
+                                    placeholder="e.g. 9876543210"
+                                    className="w-full mt-1 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={(e) => handleCreateContact(e, true)}
+                                    disabled={!newContactForm.phone.trim() || sendingTemplate}
+                                    className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition"
+                                >
+                                    Create & Send vistors_review Template
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={!newContactForm.phone.trim()}
+                                    className="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 disabled:opacity-50 transition"
+                                >
+                                    Open Chat Only
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Delete Confirmation Modal */}
             {deleteModalMsg && (
