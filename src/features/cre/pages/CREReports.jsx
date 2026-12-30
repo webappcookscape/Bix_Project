@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, FileText, History, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, FileText, History, MessageSquare } from 'lucide-react';
 import WalkinHub from './WalkinHub';
 import WorkReports from './WorkReports';
 import MonthlyReports from './MonthlyReports';
+import LiveChat from './LiveChat';
 
-const CREReports = () => {
-    const [activeTab, setActiveTab] = useState('walkin');
+const CREReports = ({ defaultTab = 'walkin' }) => {
+    const [activeTab, setActiveTab] = useState(defaultTab);
     const isDark = false;
 
     const tabs = [
         { id: 'walkin', name: 'Walk-in Hub', icon: LayoutDashboard },
         { id: 'work', name: 'Work Reports', icon: FileText },
-        { id: 'monthly', name: 'Monthly Data', icon: History }
+        { id: 'monthly', name: 'Monthly Data', icon: History },
+        { id: 'chat', name: 'Live Chat', icon: MessageSquare }
     ];
 
     return (
@@ -47,6 +49,7 @@ const CREReports = () => {
                 {activeTab === 'walkin' && <WalkinHub hideHeader={true} />}
                 {activeTab === 'work' && <WorkReports hideHeader={true} />}
                 {activeTab === 'monthly' && <MonthlyReports hideHeader={true} />}
+                {activeTab === 'chat' && <LiveChat />}
             </div>
         </div>
     );

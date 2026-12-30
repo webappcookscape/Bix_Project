@@ -11,6 +11,7 @@ const CREApp = () => {
                 <Routes>
                     <Route path="/" element={<Navigate to="reports" replace />} />
                     <Route path="reports" element={<CREReports />} />
+                    <Route path="chat" element={<CREReports defaultTab="chat" />} />
                     {/* Legacy routes redirecting to unified dashboard */}
                     <Route path="walkin-hub" element={<Navigate to="../reports" replace />} />
                     <Route path="work-reports" element={<Navigate to="../reports" replace />} />

@@ -5,6 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const { authenticateFileAccess } = require('./middleware/authMiddleware');
 const { resolveSafeUploadPath } = require('./utils/uploadConfig');
+const { MEDIA_DIR } = require('./services/whatsappCloudService');
+const { ensureChatTables } = require('./db/chatDb');
 
 const app = express();
 
@@ -38,6 +40,9 @@ app.use('/uploads', authenticateFileAccess, (req, res) => {
     return res.status(403).json({ message: 'Access denied' });
 });
 
+// Static media for WhatsApp Live Chat inbound images/documents
+app.use('/media', express.static(MEDIA_DIR));
+
 // Routes
 const authRoutes = require('./routes/authRoutes');
 const projectRoutes = require('./routes/projectRoutes');
@@ -50,16 +55,19 @@ const projectDataRoutes = require('./routes/projectDataRoutes');
 const adminRoutes = require('./routes/adminRoutes'); // New Admin Routes
 const walkinRoutes = require('./routes/walkinRoutes');
 const monthlyReportRoutes = require('./routes/monthlyReportRoutes');
+const chatRoutes = require('./routes/chatRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
 
 
 const { initScheduler: initBackupScheduler } = require('./services/backupService');
 const { initScheduler: initTaskScheduler } = require('./services/schedulerService');
 const { initKeepAlive } = require('./services/keepAliveService');
 
-// Init Schedulers
+// Init Schedulers & Ensure Live Chat Tables
 initBackupScheduler();
 initTaskScheduler();
 initKeepAlive();
+ensureChatTables().catch((err) => console.error('[LiveChat] Failed to ensure chat tables on startup:', err.message));
 
 app.use('/api/auth', authRoutes);
 // app.use('/api/users', userRoutes); // Removed
@@ -77,6 +85,8 @@ app.use('/api/tickets', require('./routes/ticketRoutes'));
 app.use('/api/activities', require('./routes/activityRoutes'));
 app.use('/api/walkins', walkinRoutes);
 app.use('/api/monthly-reports', monthlyReportRoutes);
+app.use('/api/chats', chatRoutes);
+app.use('/api/webhook', webhookRoutes);
 
 
 app.get('/api/health', (req, res) => {

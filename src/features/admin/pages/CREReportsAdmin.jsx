@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Activity, FileText, History } from 'lucide-react';
+import { Activity, FileText, History, MessageSquare } from 'lucide-react';
 import WalkinHub from '../../cre/pages/WalkinHub';
 import WorkReports from '../../cre/pages/WorkReports';
 import MonthlyReports from '../../cre/pages/MonthlyReports';
+import LiveChat from '../../cre/pages/LiveChat';
 import { CREProvider } from '../../cre/context/CREContext';
 
 const CREReportsAdmin = () => {
@@ -12,7 +13,8 @@ const CREReportsAdmin = () => {
     const tabs = [
         { id: 'walkin', name: 'Walk-in Hub', icon: Activity },
         { id: 'work', name: 'Work Reports', icon: FileText },
-        { id: 'monthly', name: 'Monthly Hub', icon: History }
+        { id: 'monthly', name: 'Monthly Hub', icon: History },
+        { id: 'chat', name: 'Live Chat', icon: MessageSquare }
     ];
 
     return (
@@ -49,6 +51,7 @@ const CREReportsAdmin = () => {
                     {activeTab === 'walkin' && <WalkinHub hideHeader={true} />}
                     {activeTab === 'work' && <WorkReports hideHeader={true} />}
                     {activeTab === 'monthly' && <MonthlyReports hideHeader={true} />}
+                    {activeTab === 'chat' && <LiveChat />}
                 </div>
             </div>
         </CREProvider>

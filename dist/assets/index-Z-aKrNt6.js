@@ -194,8 +194,8 @@ function requireReact_production() {
   }
   function escape(key) {
     var escaperLookup = { "=": "=0", ":": "=2" };
-    return "$" + key.replace(/[=:]/g, function(match) {
-      return escaperLookup[match];
+    return "$" + key.replace(/[=:]/g, function(match2) {
+      return escaperLookup[match2];
     });
   }
   var userProvidedKeyEscapeRegex = /\/+/g;
@@ -1270,8 +1270,8 @@ function requireReactDomClient_production() {
       try {
         throw Error();
       } catch (x2) {
-        var match = x2.stack.trim().match(/\n( *(at )?)/);
-        prefix2 = match && match[1] || "";
+        var match2 = x2.stack.trim().match(/\n( *(at )?)/);
+        prefix2 = match2 && match2[1] || "";
         suffix2 = -1 < x2.stack.indexOf("\n    at") ? " (<anonymous>)" : -1 < x2.stack.indexOf("@") ? "@unknown:0:0" : "";
       }
     return "\n" + prefix2 + name + suffix2;
@@ -12594,16 +12594,16 @@ function createBrowserHistory(options = {}) {
     options
   );
 }
-function invariant$2(value, message) {
+function invariant$2(value, message2) {
   if (value === false || value === null || typeof value === "undefined") {
-    throw new Error(message);
+    throw new Error(message2);
   }
 }
-function warning(cond, message) {
+function warning(cond, message2) {
   if (!cond) {
-    if (typeof console !== "undefined") console.warn(message);
+    if (typeof console !== "undefined") console.warn(message2);
     try {
-      throw new Error(message);
+      throw new Error(message2);
     } catch (e3) {
     }
   }
@@ -12921,13 +12921,13 @@ function matchRouteBranch(branch, pathname, allowPartial = false) {
     let meta = routesMeta[i2];
     let end = i2 === routesMeta.length - 1;
     let remainingPathname = matchedPathname === "/" ? pathname : pathname.slice(matchedPathname.length) || "/";
-    let match = matchPath(
+    let match2 = matchPath(
       { path: meta.relativePath, caseSensitive: meta.caseSensitive, end },
       remainingPathname
     );
     let route = meta.route;
-    if (!match && end && allowPartial && !routesMeta[routesMeta.length - 1].route.index) {
-      match = matchPath(
+    if (!match2 && end && allowPartial && !routesMeta[routesMeta.length - 1].route.index) {
+      match2 = matchPath(
         {
           path: meta.relativePath,
           caseSensitive: meta.caseSensitive,
@@ -12936,21 +12936,21 @@ function matchRouteBranch(branch, pathname, allowPartial = false) {
         remainingPathname
       );
     }
-    if (!match) {
+    if (!match2) {
       return null;
     }
-    Object.assign(matchedParams, match.params);
+    Object.assign(matchedParams, match2.params);
     matches2.push({
       // TODO: Can this as be avoided?
       params: matchedParams,
-      pathname: joinPaths([matchedPathname, match.pathname]),
+      pathname: joinPaths([matchedPathname, match2.pathname]),
       pathnameBase: normalizePathname(
-        joinPaths([matchedPathname, match.pathnameBase])
+        joinPaths([matchedPathname, match2.pathnameBase])
       ),
       route
     });
-    if (match.pathnameBase !== "/") {
-      matchedPathname = joinPaths([matchedPathname, match.pathnameBase]);
+    if (match2.pathnameBase !== "/") {
+      matchedPathname = joinPaths([matchedPathname, match2.pathnameBase]);
     }
   }
   return matches2;
@@ -12964,11 +12964,11 @@ function matchPath(pattern, pathname) {
     pattern.caseSensitive,
     pattern.end
   );
-  let match = pathname.match(matcher);
-  if (!match) return null;
-  let matchedPathname = match[0];
+  let match2 = pathname.match(matcher);
+  if (!match2) return null;
+  let matchedPathname = match2[0];
   let pathnameBase = matchedPathname.replace(/(.)\/+$/, "$1");
-  let captureGroups = match.slice(1);
+  let captureGroups = match2.slice(1);
   let params = compiledParams.reduce(
     (memo2, { paramName, isOptional }, index) => {
       if (paramName === "*") {
@@ -13094,13 +13094,13 @@ function getInvalidPathError(char, field, dest, path) {
 }
 function getPathContributingMatches(matches2) {
   return matches2.filter(
-    (match, index) => index === 0 || match.route.path && match.route.path.length > 0
+    (match2, index) => index === 0 || match2.route.path && match2.route.path.length > 0
   );
 }
 function getResolveToMatches(matches2) {
   let pathMatches = getPathContributingMatches(matches2);
   return pathMatches.map(
-    (match, idx) => idx === pathMatches.length - 1 ? match.pathname : match.pathnameBase
+    (match2, idx) => idx === pathMatches.length - 1 ? match2.pathname : match2.pathnameBase
   );
 }
 function resolveTo(toArg, routePathnames, locationPathname, isPathRelative = false) {
@@ -13458,8 +13458,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   }
   let renderedMatches = _renderMatches(
     matches2 && matches2.map(
-      (match) => Object.assign({}, match, {
-        params: Object.assign({}, parentParams, match.params),
+      (match2) => Object.assign({}, match2, {
+        params: Object.assign({}, parentParams, match2.params),
         pathname: joinPaths([
           parentPathnameBase,
           // Re-encode pathnames that were decoded inside matchRoutes.
@@ -13467,18 +13467,18 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
           // `new URL()` internally and we need to prevent it from treating
           // them as separators
           navigator2.encodeLocation ? navigator2.encodeLocation(
-            match.pathname.replace(/\?/g, "%3F").replace(/#/g, "%23")
-          ).pathname : match.pathname
+            match2.pathname.replace(/\?/g, "%3F").replace(/#/g, "%23")
+          ).pathname : match2.pathname
         ]),
-        pathnameBase: match.pathnameBase === "/" ? parentPathnameBase : joinPaths([
+        pathnameBase: match2.pathnameBase === "/" ? parentPathnameBase : joinPaths([
           parentPathnameBase,
           // Re-encode pathnames that were decoded inside matchRoutes
           // Pre-encode `?` and `#` ahead of `encodeLocation` because it uses
           // `new URL()` internally and we need to prevent it from treating
           // them as separators
           navigator2.encodeLocation ? navigator2.encodeLocation(
-            match.pathnameBase.replace(/\?/g, "%3F").replace(/#/g, "%23")
-          ).pathname : match.pathnameBase
+            match2.pathnameBase.replace(/\?/g, "%3F").replace(/#/g, "%23")
+          ).pathname : match2.pathnameBase
         ])
       })
     ),
@@ -13511,7 +13511,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
 }
 function DefaultErrorComponent() {
   let error = useRouteError();
-  let message = isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : error instanceof Error ? error.message : JSON.stringify(error);
+  let message2 = isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : error instanceof Error ? error.message : JSON.stringify(error);
   let stack = error instanceof Error ? error.stack : null;
   let lightgrey = "rgba(200,200,200, 0.5)";
   let preStyles = { padding: "0.5rem", backgroundColor: lightgrey };
@@ -13524,7 +13524,7 @@ function DefaultErrorComponent() {
     );
     devInfo = /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement("p", null, "💿 Hey developer 👋"), /* @__PURE__ */ reactExports.createElement("p", null, "You can provide a way better UX than this when your app throws errors by providing your own ", /* @__PURE__ */ reactExports.createElement("code", { style: codeStyles }, "ErrorBoundary"), " or", " ", /* @__PURE__ */ reactExports.createElement("code", { style: codeStyles }, "errorElement"), " prop on your route."));
   }
-  return /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ reactExports.createElement("h3", { style: { fontStyle: "italic" } }, message), stack ? /* @__PURE__ */ reactExports.createElement("pre", { style: preStyles }, stack) : null, devInfo);
+  return /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ reactExports.createElement("h3", { style: { fontStyle: "italic" } }, message2), stack ? /* @__PURE__ */ reactExports.createElement("pre", { style: preStyles }, stack) : null, devInfo);
 }
 var defaultErrorElement = /* @__PURE__ */ reactExports.createElement(DefaultErrorComponent, null);
 var RenderErrorBoundary = class extends reactExports.Component {
@@ -13619,10 +13619,10 @@ function RSCErrorHandler({
   }
   return children;
 }
-function RenderedRoute({ routeContext, match, children }) {
+function RenderedRoute({ routeContext, match: match2, children }) {
   let dataRouterContext = reactExports.useContext(DataRouterContext);
-  if (dataRouterContext && dataRouterContext.static && dataRouterContext.staticContext && (match.route.errorElement || match.route.ErrorBoundary)) {
-    dataRouterContext.staticContext._deepestRenderedBoundaryId = match.route.id;
+  if (dataRouterContext && dataRouterContext.static && dataRouterContext.staticContext && (match2.route.errorElement || match2.route.ErrorBoundary)) {
+    dataRouterContext.staticContext._deepestRenderedBoundaryId = match2.route.id;
   }
   return /* @__PURE__ */ reactExports.createElement(RouteContext.Provider, { value: routeContext }, children);
 }
@@ -13660,14 +13660,14 @@ function _renderMatches(matches2, parentMatches = [], dataRouterState = null, on
   let fallbackIndex = -1;
   if (dataRouterState) {
     for (let i2 = 0; i2 < renderedMatches.length; i2++) {
-      let match = renderedMatches[i2];
-      if (match.route.HydrateFallback || match.route.hydrateFallbackElement) {
+      let match2 = renderedMatches[i2];
+      if (match2.route.HydrateFallback || match2.route.hydrateFallbackElement) {
         fallbackIndex = i2;
       }
-      if (match.route.id) {
+      if (match2.route.id) {
         let { loaderData, errors: errors2 } = dataRouterState;
-        let needsToRunLoader = match.route.loader && !loaderData.hasOwnProperty(match.route.id) && (!errors2 || errors2[match.route.id] === void 0);
-        if (match.route.lazy || needsToRunLoader) {
+        let needsToRunLoader = match2.route.loader && !loaderData.hasOwnProperty(match2.route.id) && (!errors2 || errors2[match2.route.id] === void 0);
+        if (match2.route.lazy || needsToRunLoader) {
           renderFallback = true;
           if (fallbackIndex >= 0) {
             renderedMatches = renderedMatches.slice(0, fallbackIndex + 1);
@@ -13688,14 +13688,14 @@ function _renderMatches(matches2, parentMatches = [], dataRouterState = null, on
     });
   } : void 0;
   return renderedMatches.reduceRight(
-    (outlet, match, index) => {
+    (outlet, match2, index) => {
       let error;
       let shouldRenderHydrateFallback = false;
       let errorElement = null;
       let hydrateFallbackElement = null;
       if (dataRouterState) {
-        error = errors && match.route.id ? errors[match.route.id] : void 0;
-        errorElement = match.route.errorElement || defaultErrorElement;
+        error = errors && match2.route.id ? errors[match2.route.id] : void 0;
+        errorElement = match2.route.errorElement || defaultErrorElement;
         if (renderFallback) {
           if (fallbackIndex < 0 && index === 0) {
             warningOnce(
@@ -13707,7 +13707,7 @@ function _renderMatches(matches2, parentMatches = [], dataRouterState = null, on
             hydrateFallbackElement = null;
           } else if (fallbackIndex === index) {
             shouldRenderHydrateFallback = true;
-            hydrateFallbackElement = match.route.hydrateFallbackElement || null;
+            hydrateFallbackElement = match2.route.hydrateFallbackElement || null;
           }
         }
       }
@@ -13718,17 +13718,17 @@ function _renderMatches(matches2, parentMatches = [], dataRouterState = null, on
           children = errorElement;
         } else if (shouldRenderHydrateFallback) {
           children = hydrateFallbackElement;
-        } else if (match.route.Component) {
-          children = /* @__PURE__ */ reactExports.createElement(match.route.Component, null);
-        } else if (match.route.element) {
-          children = match.route.element;
+        } else if (match2.route.Component) {
+          children = /* @__PURE__ */ reactExports.createElement(match2.route.Component, null);
+        } else if (match2.route.element) {
+          children = match2.route.element;
         } else {
           children = outlet;
         }
         return /* @__PURE__ */ reactExports.createElement(
           RenderedRoute,
           {
-            match,
+            match: match2,
             routeContext: {
               outlet,
               matches: matches22,
@@ -13738,7 +13738,7 @@ function _renderMatches(matches2, parentMatches = [], dataRouterState = null, on
           }
         );
       };
-      return dataRouterState && (match.route.ErrorBoundary || match.route.errorElement || index === 0) ? /* @__PURE__ */ reactExports.createElement(
+      return dataRouterState && (match2.route.ErrorBoundary || match2.route.errorElement || index === 0) ? /* @__PURE__ */ reactExports.createElement(
         RenderErrorBoundary,
         {
           location: dataRouterState.location,
@@ -13830,10 +13830,10 @@ function useNavigateStable() {
   return navigate;
 }
 var alreadyWarned = {};
-function warningOnce(key, cond, message) {
+function warningOnce(key, cond, message2) {
   if (!cond && !alreadyWarned[key]) {
     alreadyWarned[key] = true;
-    warning(false, message);
+    warning(false, message2);
   }
 }
 reactExports.memo(DataRoutes);
@@ -14129,9 +14129,9 @@ function getFormSubmissionInfo(target, basename) {
   return { action, method: method.toLowerCase(), encType, formData, body };
 }
 Object.getOwnPropertyNames(Object.prototype).sort().join("\0");
-function invariant2(value, message) {
+function invariant2(value, message2) {
   if (value === false || value === null || typeof value === "undefined") {
-    throw new Error(message);
+    throw new Error(message2);
   }
 }
 function singleFetchUrl(reqUrl, basename, extension) {
@@ -14185,8 +14185,8 @@ function isHtmlLinkDescriptor(object2) {
 }
 async function getKeyedPrefetchLinks(matches2, manifest, routeModules) {
   let links = await Promise.all(
-    matches2.map(async (match) => {
-      let route = manifest.routes[match.route.id];
+    matches2.map(async (match2) => {
+      let route = manifest.routes[match2.route.id];
       if (route) {
         let mod = await loadRouteModule(route, routeModules);
         return mod.links ? mod.links() : [];
@@ -14201,41 +14201,41 @@ async function getKeyedPrefetchLinks(matches2, manifest, routeModules) {
   );
 }
 function getNewMatchesForLinks(page, nextMatches, currentMatches, manifest, location, mode) {
-  let isNew = (match, index) => {
+  let isNew = (match2, index) => {
     if (!currentMatches[index]) return true;
-    return match.route.id !== currentMatches[index].route.id;
+    return match2.route.id !== currentMatches[index].route.id;
   };
-  let matchPathChanged = (match, index) => {
+  let matchPathChanged = (match2, index) => {
     return (
       // param change, /users/123 -> /users/456
-      currentMatches[index].pathname !== match.pathname || // splat param changed, which is not present in match.path
+      currentMatches[index].pathname !== match2.pathname || // splat param changed, which is not present in match.path
       // e.g. /files/images/avatar.jpg -> files/finances.xls
-      currentMatches[index].route.path?.endsWith("*") && currentMatches[index].params["*"] !== match.params["*"]
+      currentMatches[index].route.path?.endsWith("*") && currentMatches[index].params["*"] !== match2.params["*"]
     );
   };
   if (mode === "assets") {
     return nextMatches.filter(
-      (match, index) => isNew(match, index) || matchPathChanged(match, index)
+      (match2, index) => isNew(match2, index) || matchPathChanged(match2, index)
     );
   }
   if (mode === "data") {
-    return nextMatches.filter((match, index) => {
-      let manifestRoute = manifest.routes[match.route.id];
+    return nextMatches.filter((match2, index) => {
+      let manifestRoute = manifest.routes[match2.route.id];
       if (!manifestRoute || !manifestRoute.hasLoader) {
         return false;
       }
-      if (isNew(match, index) || matchPathChanged(match, index)) {
+      if (isNew(match2, index) || matchPathChanged(match2, index)) {
         return true;
       }
-      if (match.route.shouldRevalidate) {
-        let routeChoice = match.route.shouldRevalidate({
+      if (match2.route.shouldRevalidate) {
+        let routeChoice = match2.route.shouldRevalidate({
           currentUrl: new URL(
             location.pathname + location.search + location.hash,
             window.origin
           ),
           currentParams: currentMatches[0]?.params || {},
           nextUrl: new URL(page, window.origin),
-          nextParams: match.params,
+          nextParams: match2.params,
           defaultShouldRevalidate: true
         });
         if (typeof routeChoice === "boolean") {
@@ -14249,8 +14249,8 @@ function getNewMatchesForLinks(page, nextMatches, currentMatches, manifest, loca
 }
 function getModuleLinkHrefs(matches2, manifest, { includeHydrateFallback } = {}) {
   return dedupeHrefs(
-    matches2.map((match) => {
-      let route = manifest.routes[match.route.id];
+    matches2.map((match2) => {
+      let route = manifest.routes[match2.route.id];
       if (!route) return [];
       let hrefs = [route.module];
       if (route.clientActionModule) {
@@ -14880,7 +14880,7 @@ function useFormAction(action, { relative } = {}) {
   let { basename } = reactExports.useContext(NavigationContext);
   let routeContext = reactExports.useContext(RouteContext);
   invariant$2(routeContext, "useFormAction must be used inside a RouteContext");
-  let [match] = routeContext.matches.slice(-1);
+  let [match2] = routeContext.matches.slice(-1);
   let path = { ...useResolvedPath(action ? action : ".", { relative }) };
   let location = useLocation();
   if (action == null) {
@@ -14895,7 +14895,7 @@ function useFormAction(action, { relative } = {}) {
       path.search = qs ? `?${qs}` : "";
     }
   }
-  if ((!action || action === ".") && match.route.index) {
+  if ((!action || action === ".") && match2.route.index) {
     path.search = path.search ? path.search.replace(/^\?/, "?index&") : "?index";
   }
   if (basename !== "/") {
@@ -14994,7 +14994,7 @@ const isEmptyObject = (val) => {
     return false;
   }
 };
-const isDate = kindOfTest("Date");
+const isDate$1 = kindOfTest("Date");
 const isFile = kindOfTest("File");
 const isBlob = kindOfTest("Blob");
 const isFileList = kindOfTest("FileList");
@@ -15033,7 +15033,7 @@ function forEach(obj, fn, { allOwnKeys = false } = {}) {
     }
   }
 }
-function findKey(obj, key) {
+function findKey$1(obj, key) {
   if (isBuffer(obj)) {
     return null;
   }
@@ -15058,7 +15058,7 @@ function merge() {
   const { caseless, skipUndefined } = isContextDefined(this) && this || {};
   const result = {};
   const assignValue = (val, key) => {
-    const targetKey = caseless && findKey(result, key) || key;
+    const targetKey = caseless && findKey$1(result, key) || key;
     if (isPlainObject$6(result[targetKey]) && isPlainObject$6(val)) {
       result[targetKey] = merge(result[targetKey], val);
     } else if (isPlainObject$6(val)) {
@@ -15285,7 +15285,7 @@ const utils$2 = {
   isResponse,
   isHeaders,
   isUndefined,
-  isDate,
+  isDate: isDate$1,
   isFile,
   isBlob,
   isRegExp,
@@ -15317,7 +15317,7 @@ const utils$2 = {
   toCamelCase: toCamelCase$1,
   noop: noop$5,
   toFiniteNumber: toFiniteNumber$1,
-  findKey,
+  findKey: findKey$1,
   global: _global,
   isContextDefined,
   isSpecCompliantForm,
@@ -15328,14 +15328,14 @@ const utils$2 = {
   asap,
   isIterable
 };
-function AxiosError$1(message, code, config2, request, response) {
+function AxiosError$1(message2, code, config2, request, response) {
   Error.call(this);
   if (Error.captureStackTrace) {
     Error.captureStackTrace(this, this.constructor);
   } else {
     this.stack = new Error().stack;
   }
-  this.message = message;
+  this.message = message2;
   this.name = "AxiosError";
   code && (this.code = code);
   config2 && (this.config = config2);
@@ -15527,8 +15527,8 @@ function encode$1(str) {
     "%20": "+",
     "%00": "\0"
   };
-  return encodeURIComponent(str).replace(/[!'()~]|%20|%00/g, function replacer(match) {
-    return charMap[match];
+  return encodeURIComponent(str).replace(/[!'()~]|%20|%00/g, function replacer(match2) {
+    return charMap[match2];
   });
 }
 function AxiosURLSearchParams(params, options) {
@@ -15687,8 +15687,8 @@ function toURLEncodedForm(data, options) {
   });
 }
 function parsePropPath(name) {
-  return utils$2.matchAll(/\w+|\[(\w*)]/g, name).map((match) => {
-    return match[0] === "[]" ? "" : match[1] || match[0];
+  return utils$2.matchAll(/\w+|\[(\w*)]/g, name).map((match2) => {
+    return match2[0] === "[]" ? "" : match2[1] || match2[0];
   });
 }
 function arrayToObject(arr) {
@@ -15898,9 +15898,9 @@ function normalizeValue(value) {
 function parseTokens(str) {
   const tokens = /* @__PURE__ */ Object.create(null);
   const tokensRE = /([^\s,;=]+)\s*(?:=\s*([^,;]+))?/g;
-  let match;
-  while (match = tokensRE.exec(str)) {
-    tokens[match[1]] = match[2];
+  let match2;
+  while (match2 = tokensRE.exec(str)) {
+    tokens[match2[1]] = match2[2];
   }
   return tokens;
 }
@@ -16125,8 +16125,8 @@ function transformData(fns, response) {
 function isCancel$1(value) {
   return !!(value && value.__CANCEL__);
 }
-function CanceledError$1(message, config2, request) {
-  AxiosError$1.call(this, message == null ? "canceled" : message, AxiosError$1.ERR_CANCELED, config2, request);
+function CanceledError$1(message2, config2, request) {
+  AxiosError$1.call(this, message2 == null ? "canceled" : message2, AxiosError$1.ERR_CANCELED, config2, request);
   this.name = "CanceledError";
 }
 utils$2.inherits(CanceledError$1, AxiosError$1, {
@@ -16147,8 +16147,8 @@ function settle(resolve, reject, response) {
   }
 }
 function parseProtocol(url) {
-  const match = /^([-+\w]{1,25})(:?\/\/|:)/.exec(url);
-  return match && match[1] || "";
+  const match2 = /^([-+\w]{1,25})(:?\/\/|:)/.exec(url);
+  return match2 && match2[1] || "";
 }
 function speedometer(samplesCount, min2) {
   samplesCount = samplesCount || 10;
@@ -16280,8 +16280,8 @@ const cookies = platform.hasStandardBrowserEnv ? (
     },
     read(name) {
       if (typeof document === "undefined") return null;
-      const match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
-      return match ? decodeURIComponent(match[1]) : null;
+      const match2 = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return match2 ? decodeURIComponent(match2[1]) : null;
     },
     remove(name) {
       this.write(name, "", Date.now() - 864e5, "/");
@@ -16982,9 +16982,9 @@ const validators$1 = {};
   };
 });
 const deprecatedWarnings = {};
-validators$1.transitional = function transitional(validator2, version, message) {
+validators$1.transitional = function transitional(validator2, version, message2) {
   function formatMessage(opt, desc) {
-    return "[Axios v" + VERSION$1 + "] Transitional option '" + opt + "'" + desc + (message ? ". " + message : "");
+    return "[Axios v" + VERSION$1 + "] Transitional option '" + opt + "'" + desc + (message2 ? ". " + message2 : "");
   }
   return (value, opt, opts) => {
     if (validator2 === false) {
@@ -17235,11 +17235,11 @@ let CancelToken$1 = class CancelToken {
       };
       return promise;
     };
-    executor(function cancel(message, config2, request) {
+    executor(function cancel(message2, config2, request) {
       if (token.reason) {
         return;
       }
-      token.reason = new CanceledError$1(message, config2, request);
+      token.reason = new CanceledError$1(message2, config2, request);
       resolvePromise(token.reason);
     });
   }
@@ -17520,13 +17520,13 @@ api.interceptors.response.use(
       dispatchSafeEvent("loading-end");
     }
     if (error.response && error.response.status === 401) {
-      dispatchSafeEvent("auth-error", { message: "Unauthorized" });
       const isClientRoute = window.location.pathname.startsWith("/client");
       if (isClientRoute) {
         clearClientAuth();
       } else {
         clearInternalAuth();
       }
+      dispatchSafeEvent("auth-error", { message: "Unauthorized" });
     }
     return Promise.reject(error);
   }
@@ -17540,7 +17540,7 @@ api.interceptors.response.use(
 const toKebabCase = (string2) => string2.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const toCamelCase = (string2) => string2.replace(
   /^([A-Z])|[\s-_]+(\w)/g,
-  (match, p1, p2) => p2 ? p2.toUpperCase() : p1.toLowerCase()
+  (match2, p1, p2) => p2 ? p2.toUpperCase() : p1.toLowerCase()
 );
 const toPascalCase = (string2) => {
   const camelCase = toCamelCase(string2);
@@ -17636,7 +17636,7 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1E = [
+const __iconNode$1G = [
   [
     "path",
     {
@@ -17645,7 +17645,32 @@ const __iconNode$1E = [
     }
   ]
 ];
-const Activity = createLucideIcon("activity", __iconNode$1E);
+const Activity = createLucideIcon("activity", __iconNode$1G);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1F = [
+  ["rect", { width: "20", height: "5", x: "2", y: "3", rx: "1", key: "1wp1u1" }],
+  ["path", { d: "M4 8v11a2 2 0 0 0 2 2h2", key: "tvwodi" }],
+  ["path", { d: "M20 8v11a2 2 0 0 1-2 2h-2", key: "1gkqxj" }],
+  ["path", { d: "m9 15 3-3 3 3", key: "1pd0qc" }],
+  ["path", { d: "M12 12v9", key: "192myk" }]
+];
+const ArchiveRestore = createLucideIcon("archive-restore", __iconNode$1F);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1E = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$1E);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17653,13 +17678,10 @@ const Activity = createLucideIcon("activity", __iconNode$1E);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1D = [
-  ["rect", { width: "20", height: "5", x: "2", y: "3", rx: "1", key: "1wp1u1" }],
-  ["path", { d: "M4 8v11a2 2 0 0 0 2 2h2", key: "tvwodi" }],
-  ["path", { d: "M20 8v11a2 2 0 0 1-2 2h-2", key: "1gkqxj" }],
-  ["path", { d: "m9 15 3-3 3 3", key: "1pd0qc" }],
-  ["path", { d: "M12 12v9", key: "192myk" }]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
 ];
-const ArchiveRestore = createLucideIcon("archive-restore", __iconNode$1D);
+const ArrowRight = createLucideIcon("arrow-right", __iconNode$1D);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17667,28 +17689,6 @@ const ArchiveRestore = createLucideIcon("archive-restore", __iconNode$1D);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1C = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
-];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$1C);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1B = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }]
-];
-const ArrowRight = createLucideIcon("arrow-right", __iconNode$1B);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1A = [
   [
     "path",
     {
@@ -17698,14 +17698,14 @@ const __iconNode$1A = [
   ],
   ["circle", { cx: "12", cy: "8", r: "6", key: "1vp47v" }]
 ];
-const Award = createLucideIcon("award", __iconNode$1A);
+const Award = createLucideIcon("award", __iconNode$1C);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1z = [
+const __iconNode$1B = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   [
     "path",
@@ -17715,7 +17715,33 @@ const __iconNode$1z = [
     }
   ]
 ];
-const Bell = createLucideIcon("bell", __iconNode$1z);
+const Bell = createLucideIcon("bell", __iconNode$1B);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1A = [
+  ["path", { d: "M12 8V4H8", key: "hb8ula" }],
+  ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2", key: "enze0r" }],
+  ["path", { d: "M2 14h2", key: "vft8re" }],
+  ["path", { d: "M20 14h2", key: "4cs60a" }],
+  ["path", { d: "M15 13v2", key: "1xurst" }],
+  ["path", { d: "M9 13v2", key: "rq6x2g" }]
+];
+const Bot = createLucideIcon("bot", __iconNode$1A);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1z = [
+  ["path", { d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", key: "jecpp" }],
+  ["rect", { width: "20", height: "14", x: "2", y: "6", rx: "2", key: "i6l2r4" }]
+];
+const Briefcase = createLucideIcon("briefcase", __iconNode$1z);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17723,17 +17749,6 @@ const Bell = createLucideIcon("bell", __iconNode$1z);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1y = [
-  ["path", { d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", key: "jecpp" }],
-  ["rect", { width: "20", height: "14", x: "2", y: "6", rx: "2", key: "i6l2r4" }]
-];
-const Briefcase = createLucideIcon("briefcase", __iconNode$1y);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1x = [
   ["path", { d: "M12 20v-9", key: "1qisl0" }],
   ["path", { d: "M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z", key: "uouzyp" }],
   ["path", { d: "M14.12 3.88 16 2", key: "qol33r" }],
@@ -17746,14 +17761,14 @@ const __iconNode$1x = [
   ["path", { d: "m8 2 1.88 1.88", key: "fmnt4t" }],
   ["path", { d: "M9 7.13V6a3 3 0 1 1 6 0v1.13", key: "1vgav8" }]
 ];
-const Bug = createLucideIcon("bug", __iconNode$1x);
+const Bug = createLucideIcon("bug", __iconNode$1y);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1w = [
+const __iconNode$1x = [
   ["path", { d: "M10 12h4", key: "a56b0p" }],
   ["path", { d: "M10 8h4", key: "1sr2af" }],
   ["path", { d: "M14 21v-3a2 2 0 0 0-4 0v3", key: "1rgiei" }],
@@ -17766,7 +17781,20 @@ const __iconNode$1w = [
   ],
   ["path", { d: "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16", key: "16ra0t" }]
 ];
-const Building2 = createLucideIcon("building-2", __iconNode$1w);
+const Building2 = createLucideIcon("building-2", __iconNode$1x);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1w = [
+  ["path", { d: "M8 2v4", key: "1cmpym" }],
+  ["path", { d: "M16 2v4", key: "4m81vk" }],
+  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
+  ["path", { d: "M3 10h18", key: "8toen8" }]
+];
+const Calendar = createLucideIcon("calendar", __iconNode$1w);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17774,19 +17802,6 @@ const Building2 = createLucideIcon("building-2", __iconNode$1w);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1v = [
-  ["path", { d: "M8 2v4", key: "1cmpym" }],
-  ["path", { d: "M16 2v4", key: "4m81vk" }],
-  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
-  ["path", { d: "M3 10h18", key: "8toen8" }]
-];
-const Calendar = createLucideIcon("calendar", __iconNode$1v);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1u = [
   [
     "path",
     {
@@ -17796,7 +17811,20 @@ const __iconNode$1u = [
   ],
   ["circle", { cx: "12", cy: "13", r: "3", key: "1vg3eu" }]
 ];
-const Camera = createLucideIcon("camera", __iconNode$1u);
+const Camera = createLucideIcon("camera", __iconNode$1v);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1u = [
+  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
+  ["path", { d: "M18 17V9", key: "2bz60n" }],
+  ["path", { d: "M13 17V5", key: "1frdt8" }],
+  ["path", { d: "M8 17v-3", key: "17ska0" }]
+];
+const ChartColumn = createLucideIcon("chart-column", __iconNode$1u);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17804,63 +17832,62 @@ const Camera = createLucideIcon("camera", __iconNode$1u);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1t = [
-  ["path", { d: "M3 3v16a2 2 0 0 0 2 2h16", key: "c24i48" }],
-  ["path", { d: "M18 17V9", key: "2bz60n" }],
-  ["path", { d: "M13 17V5", key: "1frdt8" }],
-  ["path", { d: "M8 17v-3", key: "17ska0" }]
-];
-const ChartColumn = createLucideIcon("chart-column", __iconNode$1t);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1s = [
   ["path", { d: "M18 6 7 17l-5-5", key: "116fxf" }],
   ["path", { d: "m22 10-7.5 7.5L13 16", key: "ke71qq" }]
 ];
-const CheckCheck = createLucideIcon("check-check", __iconNode$1s);
+const CheckCheck = createLucideIcon("check-check", __iconNode$1t);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1r = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$1r);
+const __iconNode$1s = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$1s);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1q = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$1q);
+const __iconNode$1r = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$1r);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1p = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-const ChevronLeft = createLucideIcon("chevron-left", __iconNode$1p);
+const __iconNode$1q = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("chevron-left", __iconNode$1q);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1o = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$1o);
+const __iconNode$1p = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$1p);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$1n = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$1n);
+const __iconNode$1o = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$1o);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1n = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$1n);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17868,11 +17895,10 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$1n);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1m = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["path", { d: "M21.801 10A10 10 0 1 1 17 3.335", key: "yps3ct" }],
+  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$1m);
+const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1m);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17880,10 +17906,10 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$1m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1l = [
-  ["path", { d: "M21.801 10A10 10 0 1 1 17 3.335", key: "yps3ct" }],
-  ["path", { d: "m9 11 3 3L22 4", key: "1pflzl" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1l);
+const CircleCheck = createLucideIcon("circle-check", __iconNode$1l);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17891,17 +17917,6 @@ const CircleCheckBig = createLucideIcon("circle-check-big", __iconNode$1l);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1k = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
-];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$1k);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$1j = [
   ["path", { d: "M10.1 2.182a10 10 0 0 1 3.8 0", key: "5ilxe3" }],
   ["path", { d: "M13.9 21.818a10 10 0 0 1-3.8 0", key: "11zvb9" }],
   ["path", { d: "M17.609 3.721a10 10 0 0 1 2.69 2.7", key: "1iw5b2" }],
@@ -17911,7 +17926,19 @@ const __iconNode$1j = [
   ["path", { d: "M3.721 6.391a10 10 0 0 1 2.7-2.69", key: "1mcia2" }],
   ["path", { d: "M6.391 20.279a10 10 0 0 1-2.69-2.7", key: "1fvljs" }]
 ];
-const CircleDashed = createLucideIcon("circle-dashed", __iconNode$1j);
+const CircleDashed = createLucideIcon("circle-dashed", __iconNode$1k);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$1j = [
+  ["path", { d: "M18 20a6 6 0 0 0-12 0", key: "1qehca" }],
+  ["circle", { cx: "12", cy: "10", r: "4", key: "1h16sb" }],
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
+];
+const CircleUserRound = createLucideIcon("circle-user-round", __iconNode$1j);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17919,11 +17946,11 @@ const CircleDashed = createLucideIcon("circle-dashed", __iconNode$1j);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1i = [
-  ["path", { d: "M18 20a6 6 0 0 0-12 0", key: "1qehca" }],
-  ["circle", { cx: "12", cy: "10", r: "4", key: "1h16sb" }],
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }],
+  ["path", { d: "M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662", key: "154egf" }]
 ];
-const CircleUserRound = createLucideIcon("circle-user-round", __iconNode$1i);
+const CircleUser = createLucideIcon("circle-user", __iconNode$1i);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17931,11 +17958,17 @@ const CircleUserRound = createLucideIcon("circle-user-round", __iconNode$1i);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1h = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }],
-  ["path", { d: "M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662", key: "154egf" }]
+  ["rect", { width: "8", height: "4", x: "8", y: "2", rx: "1", ry: "1", key: "tgr4d6" }],
+  [
+    "path",
+    {
+      d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+      key: "116196"
+    }
+  ],
+  ["path", { d: "m9 14 2 2 4-4", key: "df797q" }]
 ];
-const CircleUser = createLucideIcon("circle-user", __iconNode$1h);
+const ClipboardCheck = createLucideIcon("clipboard-check", __iconNode$1h);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17951,9 +17984,12 @@ const __iconNode$1g = [
       key: "116196"
     }
   ],
-  ["path", { d: "m9 14 2 2 4-4", key: "df797q" }]
+  ["path", { d: "M12 11h4", key: "1jrz19" }],
+  ["path", { d: "M12 16h4", key: "n85exb" }],
+  ["path", { d: "M8 11h.01", key: "1dfujw" }],
+  ["path", { d: "M8 16h.01", key: "18s6g9" }]
 ];
-const ClipboardCheck = createLucideIcon("clipboard-check", __iconNode$1g);
+const ClipboardList = createLucideIcon("clipboard-list", __iconNode$1g);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17961,20 +17997,12 @@ const ClipboardCheck = createLucideIcon("clipboard-check", __iconNode$1g);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1f = [
-  ["rect", { width: "8", height: "4", x: "8", y: "2", rx: "1", ry: "1", key: "tgr4d6" }],
-  [
-    "path",
-    {
-      d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
-      key: "116196"
-    }
-  ],
-  ["path", { d: "M12 11h4", key: "1jrz19" }],
-  ["path", { d: "M12 16h4", key: "n85exb" }],
-  ["path", { d: "M8 11h.01", key: "1dfujw" }],
-  ["path", { d: "M8 16h.01", key: "18s6g9" }]
+  ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }],
+  ["path", { d: "M20 12v5", key: "12wsvk" }],
+  ["path", { d: "M20 21h.01", key: "1p6o6n" }],
+  ["path", { d: "M21.25 8.2A10 10 0 1 0 16 21.16", key: "17fp9f" }]
 ];
-const ClipboardList = createLucideIcon("clipboard-list", __iconNode$1f);
+const ClockAlert = createLucideIcon("clock-alert", __iconNode$1f);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17983,11 +18011,9 @@ const ClipboardList = createLucideIcon("clipboard-list", __iconNode$1f);
  */
 const __iconNode$1e = [
   ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }],
-  ["path", { d: "M20 12v5", key: "12wsvk" }],
-  ["path", { d: "M20 21h.01", key: "1p6o6n" }],
-  ["path", { d: "M21.25 8.2A10 10 0 1 0 16 21.16", key: "17fp9f" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
 ];
-const ClockAlert = createLucideIcon("clock-alert", __iconNode$1e);
+const Clock = createLucideIcon("clock", __iconNode$1e);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -17995,10 +18021,11 @@ const ClockAlert = createLucideIcon("clock-alert", __iconNode$1e);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1d = [
-  ["path", { d: "M12 6v6l4 2", key: "mmk7yg" }],
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }]
+  ["path", { d: "M12 13v8", key: "1l5pq0" }],
+  ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
+  ["path", { d: "m8 17 4-4 4 4", key: "1quai1" }]
 ];
-const Clock = createLucideIcon("clock", __iconNode$1d);
+const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1d);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18006,11 +18033,10 @@ const Clock = createLucideIcon("clock", __iconNode$1d);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1c = [
-  ["path", { d: "M12 13v8", key: "1l5pq0" }],
-  ["path", { d: "M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242", key: "1pljnt" }],
-  ["path", { d: "m8 17 4-4 4 4", key: "1quai1" }]
+  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
+  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
 ];
-const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1c);
+const Copy = createLucideIcon("copy", __iconNode$1c);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18018,10 +18044,10 @@ const CloudUpload = createLucideIcon("cloud-upload", __iconNode$1c);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1b = [
-  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
-  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
+  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
+  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
 ];
-const Copy = createLucideIcon("copy", __iconNode$1b);
+const CreditCard = createLucideIcon("credit-card", __iconNode$1b);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18029,10 +18055,11 @@ const Copy = createLucideIcon("copy", __iconNode$1b);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1a = [
-  ["rect", { width: "20", height: "14", x: "2", y: "5", rx: "2", key: "ynyp8z" }],
-  ["line", { x1: "2", x2: "22", y1: "10", y2: "10", key: "1b3vmo" }]
+  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
+  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
+  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
 ];
-const CreditCard = createLucideIcon("credit-card", __iconNode$1a);
+const Database = createLucideIcon("database", __iconNode$1a);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18040,11 +18067,11 @@ const CreditCard = createLucideIcon("credit-card", __iconNode$1a);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$19 = [
-  ["ellipse", { cx: "12", cy: "5", rx: "9", ry: "3", key: "msslwz" }],
-  ["path", { d: "M3 5V19A9 3 0 0 0 21 19V5", key: "1wlel7" }],
-  ["path", { d: "M3 12A9 3 0 0 0 21 12", key: "mv7ke4" }]
+  ["path", { d: "M12 15V3", key: "m9g1x1" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
 ];
-const Database = createLucideIcon("database", __iconNode$19);
+const Download = createLucideIcon("download", __iconNode$19);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18052,11 +18079,11 @@ const Database = createLucideIcon("database", __iconNode$19);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$18 = [
-  ["path", { d: "M12 15V3", key: "m9g1x1" }],
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
+  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+  ["circle", { cx: "12", cy: "5", r: "1", key: "gxeob9" }],
+  ["circle", { cx: "12", cy: "19", r: "1", key: "lyex9k" }]
 ];
-const Download = createLucideIcon("download", __iconNode$18);
+const EllipsisVertical = createLucideIcon("ellipsis-vertical", __iconNode$18);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18064,11 +18091,11 @@ const Download = createLucideIcon("download", __iconNode$18);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$17 = [
-  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
-  ["circle", { cx: "12", cy: "5", r: "1", key: "gxeob9" }],
-  ["circle", { cx: "12", cy: "19", r: "1", key: "lyex9k" }]
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ];
-const EllipsisVertical = createLucideIcon("ellipsis-vertical", __iconNode$17);
+const ExternalLink = createLucideIcon("external-link", __iconNode$17);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18076,18 +18103,6 @@ const EllipsisVertical = createLucideIcon("ellipsis-vertical", __iconNode$17);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$16 = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("external-link", __iconNode$16);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$15 = [
   [
     "path",
     {
@@ -18105,14 +18120,14 @@ const __iconNode$15 = [
   ],
   ["path", { d: "m2 2 20 20", key: "1ooewy" }]
 ];
-const EyeOff = createLucideIcon("eye-off", __iconNode$15);
+const EyeOff = createLucideIcon("eye-off", __iconNode$16);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$14 = [
+const __iconNode$15 = [
   [
     "path",
     {
@@ -18122,14 +18137,14 @@ const __iconNode$14 = [
   ],
   ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Eye = createLucideIcon("eye", __iconNode$14);
+const Eye = createLucideIcon("eye", __iconNode$15);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$13 = [
+const __iconNode$14 = [
   ["path", { d: "M12 16h.01", key: "1drbdi" }],
   ["path", { d: "M16 16h.01", key: "1f9h7w" }],
   [
@@ -18141,7 +18156,25 @@ const __iconNode$13 = [
   ],
   ["path", { d: "M8 16h.01", key: "18s6g9" }]
 ];
-const Factory = createLucideIcon("factory", __iconNode$13);
+const Factory = createLucideIcon("factory", __iconNode$14);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$13 = [
+  [
+    "path",
+    {
+      d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+      key: "1oefj6"
+    }
+  ],
+  ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
+  ["path", { d: "m9 15 2 2 4-4", key: "1grp1n" }]
+];
+const FileCheck = createLucideIcon("file-check", __iconNode$13);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18157,9 +18190,12 @@ const __iconNode$12 = [
     }
   ],
   ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
-  ["path", { d: "m9 15 2 2 4-4", key: "1grp1n" }]
+  ["path", { d: "M8 13h2", key: "yr2amv" }],
+  ["path", { d: "M14 13h2", key: "un5t4a" }],
+  ["path", { d: "M8 17h2", key: "2yhykz" }],
+  ["path", { d: "M14 17h2", key: "10kma7" }]
 ];
-const FileCheck = createLucideIcon("file-check", __iconNode$12);
+const FileSpreadsheet = createLucideIcon("file-spreadsheet", __iconNode$12);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18175,12 +18211,11 @@ const __iconNode$11 = [
     }
   ],
   ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
-  ["path", { d: "M8 13h2", key: "yr2amv" }],
-  ["path", { d: "M14 13h2", key: "un5t4a" }],
-  ["path", { d: "M8 17h2", key: "2yhykz" }],
-  ["path", { d: "M14 17h2", key: "10kma7" }]
+  ["path", { d: "M10 9H8", key: "b1mrlr" }],
+  ["path", { d: "M16 13H8", key: "t4e002" }],
+  ["path", { d: "M16 17H8", key: "z1uh3a" }]
 ];
-const FileSpreadsheet = createLucideIcon("file-spreadsheet", __iconNode$11);
+const FileText = createLucideIcon("file-text", __iconNode$11);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18195,12 +18230,9 @@ const __iconNode$10 = [
       key: "1oefj6"
     }
   ],
-  ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }],
-  ["path", { d: "M10 9H8", key: "b1mrlr" }],
-  ["path", { d: "M16 13H8", key: "t4e002" }],
-  ["path", { d: "M16 17H8", key: "z1uh3a" }]
+  ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }]
 ];
-const FileText = createLucideIcon("file-text", __iconNode$10);
+const File$1 = createLucideIcon("file", __iconNode$10);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18208,23 +18240,6 @@ const FileText = createLucideIcon("file-text", __iconNode$10);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$$ = [
-  [
-    "path",
-    {
-      d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
-      key: "1oefj6"
-    }
-  ],
-  ["path", { d: "M14 2v5a1 1 0 0 0 1 1h5", key: "wfsgrz" }]
-];
-const File$1 = createLucideIcon("file", __iconNode$$);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$_ = [
   [
     "path",
     {
@@ -18236,14 +18251,14 @@ const __iconNode$_ = [
   ["path", { d: "M12 10v2", key: "hh53o1" }],
   ["path", { d: "M16 10v6", key: "1d6xys" }]
 ];
-const FolderKanban = createLucideIcon("folder-kanban", __iconNode$_);
+const FolderKanban = createLucideIcon("folder-kanban", __iconNode$$);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$Z = [
+const __iconNode$_ = [
   ["circle", { cx: "16", cy: "20", r: "2", key: "1vifvg" }],
   [
     "path",
@@ -18255,7 +18270,23 @@ const __iconNode$Z = [
   ["path", { d: "m22 14-4.5 4.5", key: "1ef6z8" }],
   ["path", { d: "m21 15 1 1", key: "1ejcpy" }]
 ];
-const FolderKey = createLucideIcon("folder-key", __iconNode$Z);
+const FolderKey = createLucideIcon("folder-key", __iconNode$_);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$Z = [
+  [
+    "path",
+    {
+      d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+      key: "1kt360"
+    }
+  ]
+];
+const Folder$1 = createLucideIcon("folder", __iconNode$Z);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18266,12 +18297,12 @@ const __iconNode$Y = [
   [
     "path",
     {
-      d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
-      key: "1kt360"
+      d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
+      key: "sc7q7i"
     }
   ]
 ];
-const Folder$1 = createLucideIcon("folder", __iconNode$Y);
+const Funnel = createLucideIcon("funnel", __iconNode$Y);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18279,15 +18310,11 @@ const Folder$1 = createLucideIcon("folder", __iconNode$Y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$X = [
-  [
-    "path",
-    {
-      d: "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z",
-      key: "sc7q7i"
-    }
-  ]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
+  ["path", { d: "M2 12h20", key: "9i4pu4" }]
 ];
-const Funnel = createLucideIcon("funnel", __iconNode$X);
+const Globe = createLucideIcon("globe", __iconNode$X);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18295,11 +18322,12 @@ const Funnel = createLucideIcon("funnel", __iconNode$X);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$W = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
-  ["path", { d: "M2 12h20", key: "9i4pu4" }]
+  ["line", { x1: "4", x2: "20", y1: "9", y2: "9", key: "4lhtct" }],
+  ["line", { x1: "4", x2: "20", y1: "15", y2: "15", key: "vyu0kd" }],
+  ["line", { x1: "10", x2: "8", y1: "3", y2: "21", key: "1ggp8o" }],
+  ["line", { x1: "16", x2: "14", y1: "3", y2: "21", key: "weycgp" }]
 ];
-const Globe = createLucideIcon("globe", __iconNode$W);
+const Hash = createLucideIcon("hash", __iconNode$W);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18307,19 +18335,6 @@ const Globe = createLucideIcon("globe", __iconNode$W);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$V = [
-  ["line", { x1: "4", x2: "20", y1: "9", y2: "9", key: "4lhtct" }],
-  ["line", { x1: "4", x2: "20", y1: "15", y2: "15", key: "vyu0kd" }],
-  ["line", { x1: "10", x2: "8", y1: "3", y2: "21", key: "1ggp8o" }],
-  ["line", { x1: "16", x2: "14", y1: "3", y2: "21", key: "weycgp" }]
-];
-const Hash = createLucideIcon("hash", __iconNode$V);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$U = [
   [
     "path",
     {
@@ -18328,7 +18343,19 @@ const __iconNode$U = [
     }
   ]
 ];
-const Heart = createLucideIcon("heart", __iconNode$U);
+const Heart = createLucideIcon("heart", __iconNode$V);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$U = [
+  ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
+  ["path", { d: "M3 3v5h5", key: "1xhq8a" }],
+  ["path", { d: "M12 7v5l4 2", key: "1fdv2h" }]
+];
+const History = createLucideIcon("history", __iconNode$U);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18336,11 +18363,11 @@ const Heart = createLucideIcon("heart", __iconNode$U);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$T = [
-  ["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }],
-  ["path", { d: "M3 3v5h5", key: "1xhq8a" }],
-  ["path", { d: "M12 7v5l4 2", key: "1fdv2h" }]
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", ry: "2", key: "1m3agn" }],
+  ["circle", { cx: "9", cy: "9", r: "2", key: "af1f0g" }],
+  ["path", { d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", key: "1xmnt7" }]
 ];
-const History = createLucideIcon("history", __iconNode$T);
+const Image$1 = createLucideIcon("image", __iconNode$T);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18348,18 +18375,6 @@ const History = createLucideIcon("history", __iconNode$T);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$S = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", ry: "2", key: "1m3agn" }],
-  ["circle", { cx: "9", cy: "9", r: "2", key: "af1f0g" }],
-  ["path", { d: "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21", key: "1xmnt7" }]
-];
-const Image$1 = createLucideIcon("image", __iconNode$S);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$R = [
   ["polyline", { points: "22 12 16 12 14 15 10 15 8 12 2 12", key: "o97t9d" }],
   [
     "path",
@@ -18369,7 +18384,19 @@ const __iconNode$R = [
     }
   ]
 ];
-const Inbox = createLucideIcon("inbox", __iconNode$R);
+const Inbox = createLucideIcon("inbox", __iconNode$S);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$R = [
+  ["path", { d: "m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4", key: "g0fldk" }],
+  ["path", { d: "m21 2-9.6 9.6", key: "1j0ho8" }],
+  ["circle", { cx: "7.5", cy: "15.5", r: "5.5", key: "yqb3hr" }]
+];
+const Key = createLucideIcon("key", __iconNode$R);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18377,18 +18404,6 @@ const Inbox = createLucideIcon("inbox", __iconNode$R);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$Q = [
-  ["path", { d: "m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4", key: "g0fldk" }],
-  ["path", { d: "m21 2-9.6 9.6", key: "1j0ho8" }],
-  ["circle", { cx: "7.5", cy: "15.5", r: "5.5", key: "yqb3hr" }]
-];
-const Key = createLucideIcon("key", __iconNode$Q);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$P = [
   [
     "path",
     {
@@ -18411,7 +18426,20 @@ const __iconNode$P = [
     }
   ]
 ];
-const Layers = createLucideIcon("layers", __iconNode$P);
+const Layers = createLucideIcon("layers", __iconNode$Q);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$P = [
+  ["rect", { width: "7", height: "9", x: "3", y: "3", rx: "1", key: "10lvy0" }],
+  ["rect", { width: "7", height: "5", x: "14", y: "3", rx: "1", key: "16une8" }],
+  ["rect", { width: "7", height: "9", x: "14", y: "12", rx: "1", key: "1hutg5" }],
+  ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
+];
+const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$P);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18419,12 +18447,12 @@ const Layers = createLucideIcon("layers", __iconNode$P);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$O = [
-  ["rect", { width: "7", height: "9", x: "3", y: "3", rx: "1", key: "10lvy0" }],
-  ["rect", { width: "7", height: "5", x: "14", y: "3", rx: "1", key: "16une8" }],
-  ["rect", { width: "7", height: "9", x: "14", y: "12", rx: "1", key: "1hutg5" }],
-  ["rect", { width: "7", height: "5", x: "3", y: "16", rx: "1", key: "ldoo1y" }]
+  ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
+  ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
+  ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
+  ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
 ];
-const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$O);
+const LayoutGrid = createLucideIcon("layout-grid", __iconNode$O);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18432,19 +18460,6 @@ const LayoutDashboard = createLucideIcon("layout-dashboard", __iconNode$O);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$N = [
-  ["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }],
-  ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }],
-  ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }],
-  ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]
-];
-const LayoutGrid = createLucideIcon("layout-grid", __iconNode$N);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$M = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
   ["path", { d: "m4.93 4.93 4.24 4.24", key: "1ymg45" }],
   ["path", { d: "m14.83 9.17 4.24-4.24", key: "1cb5xl" }],
@@ -18452,7 +18467,19 @@ const __iconNode$M = [
   ["path", { d: "m9.17 14.83-4.24 4.24", key: "bqpfvv" }],
   ["circle", { cx: "12", cy: "12", r: "4", key: "4exip2" }]
 ];
-const LifeBuoy = createLucideIcon("life-buoy", __iconNode$M);
+const LifeBuoy = createLucideIcon("life-buoy", __iconNode$N);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$M = [
+  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
+  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
+  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+];
+const Link2 = createLucideIcon("link-2", __iconNode$M);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18460,11 +18487,13 @@ const LifeBuoy = createLucideIcon("life-buoy", __iconNode$M);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$L = [
-  ["path", { d: "M9 17H7A5 5 0 0 1 7 7h2", key: "8i5ue5" }],
-  ["path", { d: "M15 7h2a5 5 0 1 1 0 10h-2", key: "1b9ql8" }],
-  ["line", { x1: "8", x2: "16", y1: "12", y2: "12", key: "1jonct" }]
+  ["path", { d: "M13 5h8", key: "a7qcls" }],
+  ["path", { d: "M13 12h8", key: "h98zly" }],
+  ["path", { d: "M13 19h8", key: "c3s6r1" }],
+  ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
+  ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
 ];
-const Link2 = createLucideIcon("link-2", __iconNode$L);
+const ListChecks = createLucideIcon("list-checks", __iconNode$L);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18476,9 +18505,9 @@ const __iconNode$K = [
   ["path", { d: "M13 12h8", key: "h98zly" }],
   ["path", { d: "M13 19h8", key: "c3s6r1" }],
   ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
-  ["path", { d: "m3 7 2 2 4-4", key: "1obspn" }]
+  ["rect", { x: "3", y: "4", width: "6", height: "6", rx: "1", key: "cif1o7" }]
 ];
-const ListChecks = createLucideIcon("list-checks", __iconNode$K);
+const ListTodo = createLucideIcon("list-todo", __iconNode$K);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18486,20 +18515,6 @@ const ListChecks = createLucideIcon("list-checks", __iconNode$K);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$J = [
-  ["path", { d: "M13 5h8", key: "a7qcls" }],
-  ["path", { d: "M13 12h8", key: "h98zly" }],
-  ["path", { d: "M13 19h8", key: "c3s6r1" }],
-  ["path", { d: "m3 17 2 2 4-4", key: "1jhpwq" }],
-  ["rect", { x: "3", y: "4", width: "6", height: "6", rx: "1", key: "cif1o7" }]
-];
-const ListTodo = createLucideIcon("list-todo", __iconNode$J);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$I = [
   ["path", { d: "M3 5h.01", key: "18ugdj" }],
   ["path", { d: "M3 12h.01", key: "nlz23k" }],
   ["path", { d: "M3 19h.01", key: "noohij" }],
@@ -18507,15 +18522,26 @@ const __iconNode$I = [
   ["path", { d: "M8 12h13", key: "1za7za" }],
   ["path", { d: "M8 19h13", key: "m83p4d" }]
 ];
-const List = createLucideIcon("list", __iconNode$I);
+const List = createLucideIcon("list", __iconNode$J);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$H = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
-const LoaderCircle = createLucideIcon("loader-circle", __iconNode$H);
+const __iconNode$I = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("loader-circle", __iconNode$I);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$H = [
+  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 9.9-1", key: "1mm8w8" }]
+];
+const LockOpen = createLucideIcon("lock-open", __iconNode$H);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18524,9 +18550,9 @@ const LoaderCircle = createLucideIcon("loader-circle", __iconNode$H);
  */
 const __iconNode$G = [
   ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 9.9-1", key: "1mm8w8" }]
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
 ];
-const LockOpen = createLucideIcon("lock-open", __iconNode$G);
+const Lock = createLucideIcon("lock", __iconNode$G);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18534,10 +18560,11 @@ const LockOpen = createLucideIcon("lock-open", __iconNode$G);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$F = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
+  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
+  ["path", { d: "M21 12H9", key: "dn1m92" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
 ];
-const Lock = createLucideIcon("lock", __iconNode$F);
+const LogOut = createLucideIcon("log-out", __iconNode$F);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18545,11 +18572,10 @@ const Lock = createLucideIcon("lock", __iconNode$F);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$E = [
-  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
-  ["path", { d: "M21 12H9", key: "dn1m92" }],
-  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
+  ["path", { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7", key: "132q7q" }],
+  ["rect", { x: "2", y: "4", width: "20", height: "16", rx: "2", key: "izxlao" }]
 ];
-const LogOut = createLucideIcon("log-out", __iconNode$E);
+const Mail = createLucideIcon("mail", __iconNode$E);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18557,17 +18583,6 @@ const LogOut = createLucideIcon("log-out", __iconNode$E);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$D = [
-  ["path", { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7", key: "132q7q" }],
-  ["rect", { x: "2", y: "4", width: "20", height: "16", rx: "2", key: "izxlao" }]
-];
-const Mail = createLucideIcon("mail", __iconNode$D);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$C = [
   [
     "path",
     {
@@ -18577,7 +18592,19 @@ const __iconNode$C = [
   ],
   ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }]
 ];
-const MapPin = createLucideIcon("map-pin", __iconNode$C);
+const MapPin = createLucideIcon("map-pin", __iconNode$D);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$C = [
+  ["path", { d: "M4 5h16", key: "1tepv9" }],
+  ["path", { d: "M4 12h16", key: "1lakjw" }],
+  ["path", { d: "M4 19h16", key: "1djgab" }]
+];
+const Menu = createLucideIcon("menu", __iconNode$C);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18585,11 +18612,15 @@ const MapPin = createLucideIcon("map-pin", __iconNode$C);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$B = [
-  ["path", { d: "M4 5h16", key: "1tepv9" }],
-  ["path", { d: "M4 12h16", key: "1lakjw" }],
-  ["path", { d: "M4 19h16", key: "1djgab" }]
+  [
+    "path",
+    {
+      d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
+      key: "1sd12s"
+    }
+  ]
 ];
-const Menu = createLucideIcon("menu", __iconNode$B);
+const MessageCircle = createLucideIcon("message-circle", __iconNode$B);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18600,12 +18631,12 @@ const __iconNode$A = [
   [
     "path",
     {
-      d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719",
-      key: "1sd12s"
+      d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
+      key: "18887p"
     }
   ]
 ];
-const MessageCircle = createLucideIcon("message-circle", __iconNode$A);
+const MessageSquare = createLucideIcon("message-square", __iconNode$A);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18613,15 +18644,11 @@ const MessageCircle = createLucideIcon("message-circle", __iconNode$A);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$z = [
-  [
-    "path",
-    {
-      d: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z",
-      key: "18887p"
-    }
-  ]
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
+  ["path", { d: "M3 9h18", key: "1pudct" }],
+  ["path", { d: "M9 21V9", key: "1oto5p" }]
 ];
-const MessageSquare = createLucideIcon("message-square", __iconNode$z);
+const PanelsTopLeft = createLucideIcon("panels-top-left", __iconNode$z);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18629,18 +18656,6 @@ const MessageSquare = createLucideIcon("message-square", __iconNode$z);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$y = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }],
-  ["path", { d: "M3 9h18", key: "1pudct" }],
-  ["path", { d: "M9 21V9", key: "1oto5p" }]
-];
-const PanelsTopLeft = createLucideIcon("panels-top-left", __iconNode$y);
-/**
- * @license lucide-react v0.554.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$x = [
   [
     "path",
     {
@@ -18649,14 +18664,14 @@ const __iconNode$x = [
     }
   ]
 ];
-const Paperclip = createLucideIcon("paperclip", __iconNode$x);
+const Paperclip = createLucideIcon("paperclip", __iconNode$y);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$w = [
+const __iconNode$x = [
   ["path", { d: "M13 21h8", key: "1jsn5i" }],
   [
     "path",
@@ -18666,14 +18681,14 @@ const __iconNode$w = [
     }
   ]
 ];
-const PenLine = createLucideIcon("pen-line", __iconNode$w);
+const PenLine = createLucideIcon("pen-line", __iconNode$x);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$v = [
+const __iconNode$w = [
   [
     "path",
     {
@@ -18691,7 +18706,23 @@ const __iconNode$v = [
   ["path", { d: "m2.3 2.3 7.286 7.286", key: "1wuzzi" }],
   ["circle", { cx: "11", cy: "11", r: "2", key: "xmgehs" }]
 ];
-const PenTool = createLucideIcon("pen-tool", __iconNode$v);
+const PenTool = createLucideIcon("pen-tool", __iconNode$w);
+/**
+ * @license lucide-react v0.554.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$v = [
+  [
+    "path",
+    {
+      d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+      key: "1a8usu"
+    }
+  ]
+];
+const Pen = createLucideIcon("pen", __iconNode$v);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18705,9 +18736,10 @@ const __iconNode$u = [
       d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
       key: "1a8usu"
     }
-  ]
+  ],
+  ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
 ];
-const Pen = createLucideIcon("pen", __iconNode$u);
+const Pencil = createLucideIcon("pencil", __iconNode$u);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18718,13 +18750,12 @@ const __iconNode$t = [
   [
     "path",
     {
-      d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
-      key: "1a8usu"
+      d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+      key: "9njp5v"
     }
-  ],
-  ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
+  ]
 ];
-const Pencil = createLucideIcon("pencil", __iconNode$t);
+const Phone = createLucideIcon("phone", __iconNode$t);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18732,15 +18763,10 @@ const Pencil = createLucideIcon("pencil", __iconNode$t);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$s = [
-  [
-    "path",
-    {
-      d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
-      key: "9njp5v"
-    }
-  ]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
 ];
-const Phone = createLucideIcon("phone", __iconNode$s);
+const Plus = createLucideIcon("plus", __iconNode$s);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18748,10 +18774,12 @@ const Phone = createLucideIcon("phone", __iconNode$s);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$r = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
+  ["path", { d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "14sxne" }],
+  ["path", { d: "M3 3v5h5", key: "1xhq8a" }],
+  ["path", { d: "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16", key: "1hlbsb" }],
+  ["path", { d: "M16 16h5v5", key: "ccwih5" }]
 ];
-const Plus = createLucideIcon("plus", __iconNode$r);
+const RefreshCcw = createLucideIcon("refresh-ccw", __iconNode$r);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18759,12 +18787,12 @@ const Plus = createLucideIcon("plus", __iconNode$r);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$q = [
-  ["path", { d: "M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "14sxne" }],
-  ["path", { d: "M3 3v5h5", key: "1xhq8a" }],
-  ["path", { d: "M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16", key: "1hlbsb" }],
-  ["path", { d: "M16 16h5v5", key: "ccwih5" }]
+  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+  ["path", { d: "M8 16H3v5", key: "1cv678" }]
 ];
-const RefreshCcw = createLucideIcon("refresh-ccw", __iconNode$q);
+const RefreshCw = createLucideIcon("refresh-cw", __iconNode$q);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -18772,12 +18800,10 @@ const RefreshCcw = createLucideIcon("refresh-ccw", __iconNode$q);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$p = [
-  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
-  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
-  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
-  ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ["path", { d: "M20 18v-2a4 4 0 0 0-4-4H4", key: "5vmcpk" }],
+  ["path", { d: "m9 17-5-5 5-5", key: "nvlc11" }]
 ];
-const RefreshCw = createLucideIcon("refresh-cw", __iconNode$p);
+const Reply = createLucideIcon("reply", __iconNode$p);
 /**
  * @license lucide-react v0.554.0 - ISC
  *
@@ -19301,7 +19327,7 @@ const AppProvider = ({ children }) => {
       setEmployees((prev) => [...prev, res.data]);
     } catch (err) {
       console.error("Error adding employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error adding employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error adding employee";
       alert(msg);
     }
   };
@@ -19318,7 +19344,7 @@ const AppProvider = ({ children }) => {
         password
         // Add password to destructuring
       } = updates;
-      const payload = { name, email, phone: phone2, department, role, status, joinedAt };
+      const payload = { name, email, phone: phone2, department, role, status };
       if (password) payload.password = password;
       const res = await api.put(`/employees/${id2}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -19326,7 +19352,7 @@ const AppProvider = ({ children }) => {
       setEmployees((prev) => prev.map((e3) => e3.id === id2 ? res.data : e3));
     } catch (err) {
       console.error("Error updating employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error updating employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error updating employee";
       alert(msg);
     }
   };
@@ -19336,7 +19362,7 @@ const AppProvider = ({ children }) => {
       setEmployees((prev) => prev.filter((e3) => e3.id !== id2));
     } catch (err) {
       console.error("Error deleting employee:", err);
-      const msg = err.response?.data?.message || err.message || "Error deleting employee";
+      const msg = err.response?.data?.error || err.response?.data?.message || err.message || "Error deleting employee";
       alert(msg);
     }
   };
@@ -21173,20 +21199,20 @@ function parseValueFromTransform(transform, name) {
   }
   const matrix3dMatch = transform.match(/^matrix3d\(([-\d.e\s,]+)\)$/u);
   let parsers;
-  let match;
+  let match2;
   if (matrix3dMatch) {
     parsers = matrix3dParsers;
-    match = matrix3dMatch;
+    match2 = matrix3dMatch;
   } else {
     const matrix2dMatch = transform.match(/^matrix\(([-\d.e\s,]+)\)$/u);
     parsers = matrix2dParsers;
-    match = matrix2dMatch;
+    match2 = matrix2dMatch;
   }
-  if (!match) {
+  if (!match2) {
     return defaultTransformValue(name);
   }
   const valueParser = parsers[name];
-  const values = match[1].split(",").map(convertTransformToNumber);
+  const values = match2[1].split(",").map(convertTransformToNumber);
   return typeof valueParser === "function" ? valueParser(values) : values[valueParser];
 }
 const readTransformValue = (instance, name) => {
@@ -21821,10 +21847,10 @@ const splitCSSVariableRegex = (
   /^var\(--(?:([\w-]+)|([\w-]+), ?([a-zA-Z\d ()%#.,-]+))\)/u
 );
 function parseCSSVariable(current2) {
-  const match = splitCSSVariableRegex.exec(current2);
-  if (!match)
+  const match2 = splitCSSVariableRegex.exec(current2);
+  if (!match2)
     return [,];
-  const [, token1, token2, fallback] = match;
+  const [, token1, token2, fallback] = match2;
   return [`--${token1 ?? token2}`, fallback];
 }
 function getVariableValue(current2, element, depth = 1) {
@@ -29079,11 +29105,11 @@ const ProjectDrawer = ({
       /(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/
     ];
     for (const pattern of patterns) {
-      const match = url.match(pattern);
-      if (match) {
+      const match2 = url.match(pattern);
+      if (match2) {
         return {
-          latitude: match[1],
-          longitude: match[2]
+          latitude: match2[1],
+          longitude: match2[2]
         };
       }
     }
@@ -29106,7 +29132,7 @@ const ProjectDrawer = ({
   reactExports.useEffect(() => {
     if (!isEditing && isOpen) {
       const bhName = employees.find((e3) => e3.id === form.businessHeadId)?.name || "RK";
-      const message = `
+      const message2 = `
 BH ${bhName}
 Name - ${form.clientFirstName || ""} ${form.clientLastName || ""}
 Mob number: ${form.clientPhone || ""}
@@ -29130,7 +29156,7 @@ Bh - ${bhName}
 
 Project Created Successfully.
 `.trim();
-      setForm((prev) => ({ ...prev, whatsappMessage: message }));
+      setForm((prev) => ({ ...prev, whatsappMessage: message2 }));
     }
   }, [
     form.name,
@@ -32015,10 +32041,10 @@ function dateNF_regex(dateNF) {
   fmt = fmt.replace(dateNFregex, "(\\d+)");
   return new RegExp("^" + fmt + "$");
 }
-function dateNF_fix(str, dateNF, match) {
+function dateNF_fix(str, dateNF, match2) {
   var Y2 = -1, m2 = -1, d2 = -1, H2 = -1, M = -1, S2 = -1;
   (dateNF.match(dateNFregex) || []).forEach(function(n2, i2) {
-    var v2 = parseInt(match[i2 + 1], 10);
+    var v2 = parseInt(match2[i2 + 1], 10);
     switch (n2.toLowerCase().charAt(0)) {
       case "y":
         Y2 = v2;
@@ -33072,11 +33098,11 @@ var CFB = /* @__PURE__ */ (function _CFB() {
         while (L2-- > 0) {
           var d2 = data[boff];
           hash = (hash << 5 ^ d2) & 32767;
-          var match = -1, mlen = 0;
-          if (match = addrs[hash]) {
-            match |= boff & -32768;
-            if (match > boff) match -= 32768;
-            if (match < boff) while (data[match + mlen] == data[boff + mlen] && mlen < 250) ++mlen;
+          var match2 = -1, mlen = 0;
+          if (match2 = addrs[hash]) {
+            match2 |= boff & -32768;
+            if (match2 > boff) match2 -= 32768;
+            if (match2 < boff) while (data[match2 + mlen] == data[boff + mlen] && mlen < 250) ++mlen;
           }
           if (mlen > 2) {
             d2 = LEN_LN_RE[mlen];
@@ -33092,12 +33118,12 @@ var CFB = /* @__PURE__ */ (function _CFB() {
               write_bits_16(out, bl, mlen - LEN_LN[d2]);
               bl += len_eb;
             }
-            d2 = DST_LN_RE[boff - match];
+            d2 = DST_LN_RE[boff - match2];
             bl = write_bits_8(out, bl, bitswap8[d2] >> 3);
             bl -= 3;
             var dst_eb = d2 < 4 ? 0 : d2 - 2 >> 1;
             if (dst_eb > 0) {
-              write_bits_16(out, bl, boff - match - DST_LN[d2]);
+              write_bits_16(out, bl, boff - match2 - DST_LN[d2]);
               bl += dst_eb;
             }
             for (var q2 = 0; q2 < mlen; ++q2) {
@@ -65122,13 +65148,13 @@ function requireLeafletSrc() {
           if (!this._container._leaflet_id) {
             return;
           }
-          var c2 = error.code, message = error.message || (c2 === 1 ? "permission denied" : c2 === 2 ? "position unavailable" : "timeout");
+          var c2 = error.code, message2 = error.message || (c2 === 1 ? "permission denied" : c2 === 2 ? "position unavailable" : "timeout");
           if (this._locateOptions.setView && !this._loaded) {
             this.fitWorld();
           }
           this.fire("locationerror", {
             code: c2,
-            message: "Geolocation error: " + message + "."
+            message: "Geolocation error: " + message2 + "."
           });
         },
         _handleGeolocationResponse: function(pos) {
@@ -67540,8 +67566,8 @@ function requireLeafletSrc() {
         },
         _stripUrl: function(path) {
           var strip = function(str, re2, idx) {
-            var match = re2.exec(str);
-            return match && match[idx];
+            var match2 = re2.exec(str);
+            return match2 && match2[idx];
           };
           path = strip(path, /^url\((['"])?(.+)\1\)$/, 2);
           return path && strip(path, /^(.*)marker-icon\.png$/, 1);
@@ -75871,12 +75897,12 @@ const ChatInterface = ({ projects = [], currentUser, role, initialProjectId }) =
     (p2) => (p2.name || "").toLowerCase().includes(searchTerm.toLowerCase()) || (p2.projectCode || "").toLowerCase().includes(searchTerm.toLowerCase())
   );
   const activeProject = projects.find((p2) => p2.id === activeProjectId);
-  const groupedMessages = messages.reduce((groups, message) => {
-    const date2 = formatDate(message.createdAt);
+  const groupedMessages = messages.reduce((groups, message2) => {
+    const date2 = formatDate(message2.createdAt);
     if (!groups[date2]) {
       groups[date2] = [];
     }
-    groups[date2].push(message);
+    groups[date2].push(message2);
     return groups;
   }, {});
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row h-full bg-white sm:rounded-2xl overflow-hidden sm:shadow-2xl sm:border border-gray-100 font-sans", children: [
@@ -76106,7 +76132,7 @@ const EmailPage = () => {
   const [userSearchQuery, setUserSearchQuery] = reactExports.useState("");
   const [searchResults, setSearchResults] = reactExports.useState([]);
   const [subject, setSubject] = reactExports.useState("");
-  const [message, setMessage] = reactExports.useState("");
+  const [message2, setMessage] = reactExports.useState("");
   const [attachments, setAttachments] = reactExports.useState([]);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   reactExports.useEffect(() => {
@@ -76152,7 +76178,7 @@ const EmailPage = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [userSearchQuery]);
   const handleSend = async (isDraft2 = false) => {
-    if (!isDraft2 && (!toUser || !subject || !message)) {
+    if (!isDraft2 && (!toUser || !subject || !message2)) {
       zt.error("Please fill all required fields");
       return;
     }
@@ -76162,7 +76188,7 @@ const EmailPage = () => {
         senderId: user.id,
         receiverId: toUser?.id,
         subject,
-        content: message,
+        content: message2,
         isDraft: isDraft2,
         attachments: attachments.length > 0 ? attachments : null
       });
@@ -76544,7 +76570,7 @@ const EmailPage = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "textarea",
             {
-              value: message,
+              value: message2,
               onChange: (e3) => setMessage(e3.target.value),
               className: "w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all outline-none resize-none flex-1 min-h-[150px]",
               placeholder: "Type your message here..."
@@ -101368,14 +101394,14 @@ const WalkinHub = ({ hideHeader = false }) => {
   const adminStats = reactExports.useMemo(() => {
     const now2 = /* @__PURE__ */ new Date();
     const startOfMonth = new Date(now2.getFullYear(), now2.getMonth(), 1);
-    const startOfYear = new Date(now2.getFullYear(), 0, 1);
+    const startOfYear2 = new Date(now2.getFullYear(), 0, 1);
     const last7Days = new Date(now2.getTime() - 7 * 24 * 60 * 60 * 1e3);
     const last15Days = new Date(now2.getTime() - 15 * 24 * 60 * 60 * 1e3);
     return {
       month: walkins.filter((w2) => new Date(w2.dateOfVisit || w2.createdAt) >= startOfMonth).length,
       week: walkins.filter((w2) => new Date(w2.dateOfVisit || w2.createdAt) >= last7Days).length,
       fifteenDays: walkins.filter((w2) => new Date(w2.dateOfVisit || w2.createdAt) >= last15Days).length,
-      year: walkins.filter((w2) => new Date(w2.dateOfVisit || w2.createdAt) >= startOfYear).length
+      year: walkins.filter((w2) => new Date(w2.dateOfVisit || w2.createdAt) >= startOfYear2).length
     };
   }, [walkins]);
   const filteredWalkins = currentWalkins.filter(
@@ -113495,19 +113521,19 @@ function formatNumerals(numerals) {
 }
 var re = /^(?:(.)?([<>=^]))?([+\-( ])?([$#])?(0)?(\d+)?(,)?(\.\d+)?(~)?([a-z%])?$/i;
 function formatSpecifier(specifier) {
-  if (!(match = re.exec(specifier))) throw new Error("invalid format: " + specifier);
-  var match;
+  if (!(match2 = re.exec(specifier))) throw new Error("invalid format: " + specifier);
+  var match2;
   return new FormatSpecifier({
-    fill: match[1],
-    align: match[2],
-    sign: match[3],
-    symbol: match[4],
-    zero: match[5],
-    width: match[6],
-    comma: match[7],
-    precision: match[8] && match[8].slice(1),
-    trim: match[9],
-    type: match[10]
+    fill: match2[1],
+    align: match2[2],
+    sign: match2[3],
+    symbol: match2[4],
+    zero: match2[5],
+    width: match2[6],
+    comma: match2[7],
+    precision: match2[8] && match2[8].slice(1),
+    trim: match2[9],
+    type: match2[10]
   });
 }
 formatSpecifier.prototype = FormatSpecifier.prototype;
@@ -113647,7 +113673,7 @@ function formatLocale$1(locale2) {
   };
 }
 var locale$1;
-var format;
+var format$1;
 var formatPrefix;
 defaultLocale$1({
   thousands: ",",
@@ -113656,7 +113682,7 @@ defaultLocale$1({
 });
 function defaultLocale$1(definition) {
   locale$1 = formatLocale$1(definition);
-  format = locale$1.format;
+  format$1 = locale$1.format;
   formatPrefix = locale$1.formatPrefix;
   return locale$1;
 }
@@ -113693,7 +113719,7 @@ function tickFormat(start, stop, count, specifier) {
       break;
     }
   }
-  return format(specifier);
+  return format$1(specifier);
 }
 function linearish(scale2) {
   var domain = scale2.domain;
@@ -113864,7 +113890,7 @@ function loggish(transform) {
     if (specifier == null) specifier = base === 10 ? "s" : ",";
     if (typeof specifier !== "function") {
       if (!(base % 1) && (specifier = formatSpecifier(specifier)).precision == null) specifier.trim = true;
-      specifier = format(specifier);
+      specifier = format$1(specifier);
     }
     if (count === Infinity) return specifier;
     const k2 = Math.max(1, base * count / scale2.ticks().length);
@@ -115262,11 +115288,11 @@ function parseNumericalUserDomain(userDomain, dataDomain, allowDataOverflow) {
       } catch (_unused2) {
       }
     } else if (typeof providedMin === "string" && MIN_VALUE_REG.test(providedMin)) {
-      var match = MIN_VALUE_REG.exec(providedMin);
-      if (match == null || match[1] == null || dataDomain == null) {
+      var match2 = MIN_VALUE_REG.exec(providedMin);
+      if (match2 == null || match2[1] == null || dataDomain == null) {
         finalMin = void 0;
       } else {
-        var value = +match[1];
+        var value = +match2[1];
         finalMin = dataDomain[0] - value;
       }
     } else {
@@ -120096,9 +120122,9 @@ function calculateArithmetic(expr) {
 var PARENTHESES_REGEX = /\(([^()]*)\)/;
 function calculateParentheses(expr) {
   var newExpr = expr;
-  var match;
-  while ((match = PARENTHESES_REGEX.exec(newExpr)) != null) {
-    var [, parentheticalExpression] = match;
+  var match2;
+  while ((match2 = PARENTHESES_REGEX.exec(newExpr)) != null) {
+    var [, parentheticalExpression] = match2;
     newExpr = newExpr.replace(PARENTHESES_REGEX, calculateArithmetic(parentheticalExpression));
   }
   return newExpr;
@@ -125205,7 +125231,7 @@ function AreaFn(outsideProps) {
 var Area = /* @__PURE__ */ reactExports.memo(AreaFn, propsAreEqual);
 Area.displayName = "Area";
 var prefix = "Invariant failed";
-function invariant(condition, message) {
+function invariant(condition, message2) {
   {
     throw new Error(prefix);
   }
@@ -128205,12 +128231,2335 @@ const MonthlyReports = ({ hideHeader = false }) => {
     ] }) })
   ] });
 };
+const millisecondsInWeek = 6048e5;
+const millisecondsInDay = 864e5;
+const constructFromSymbol = Symbol.for("constructDateFrom");
+function constructFrom(date2, value) {
+  if (typeof date2 === "function") return date2(value);
+  if (date2 && typeof date2 === "object" && constructFromSymbol in date2)
+    return date2[constructFromSymbol](value);
+  if (date2 instanceof Date) return new date2.constructor(value);
+  return new Date(value);
+}
+function toDate(argument, context) {
+  return constructFrom(context || argument, argument);
+}
+function addDays(date2, amount, options) {
+  const _date = toDate(date2, options?.in);
+  if (isNaN(amount)) return constructFrom(date2, NaN);
+  _date.setDate(_date.getDate() + amount);
+  return _date;
+}
+let defaultOptions = {};
+function getDefaultOptions() {
+  return defaultOptions;
+}
+function startOfWeek(date2, options) {
+  const defaultOptions2 = getDefaultOptions();
+  const weekStartsOn = options?.weekStartsOn ?? options?.locale?.options?.weekStartsOn ?? defaultOptions2.weekStartsOn ?? defaultOptions2.locale?.options?.weekStartsOn ?? 0;
+  const _date = toDate(date2, options?.in);
+  const day = _date.getDay();
+  const diff = (day < weekStartsOn ? 7 : 0) + day - weekStartsOn;
+  _date.setDate(_date.getDate() - diff);
+  _date.setHours(0, 0, 0, 0);
+  return _date;
+}
+function startOfISOWeek(date2, options) {
+  return startOfWeek(date2, { ...options, weekStartsOn: 1 });
+}
+function getISOWeekYear(date2, options) {
+  const _date = toDate(date2, options?.in);
+  const year = _date.getFullYear();
+  const fourthOfJanuaryOfNextYear = constructFrom(_date, 0);
+  fourthOfJanuaryOfNextYear.setFullYear(year + 1, 0, 4);
+  fourthOfJanuaryOfNextYear.setHours(0, 0, 0, 0);
+  const startOfNextYear = startOfISOWeek(fourthOfJanuaryOfNextYear);
+  const fourthOfJanuaryOfThisYear = constructFrom(_date, 0);
+  fourthOfJanuaryOfThisYear.setFullYear(year, 0, 4);
+  fourthOfJanuaryOfThisYear.setHours(0, 0, 0, 0);
+  const startOfThisYear = startOfISOWeek(fourthOfJanuaryOfThisYear);
+  if (_date.getTime() >= startOfNextYear.getTime()) {
+    return year + 1;
+  } else if (_date.getTime() >= startOfThisYear.getTime()) {
+    return year;
+  } else {
+    return year - 1;
+  }
+}
+function getTimezoneOffsetInMilliseconds(date2) {
+  const _date = toDate(date2);
+  const utcDate2 = new Date(
+    Date.UTC(
+      _date.getFullYear(),
+      _date.getMonth(),
+      _date.getDate(),
+      _date.getHours(),
+      _date.getMinutes(),
+      _date.getSeconds(),
+      _date.getMilliseconds()
+    )
+  );
+  utcDate2.setUTCFullYear(_date.getFullYear());
+  return +date2 - +utcDate2;
+}
+function normalizeDates(context, ...dates) {
+  const normalize2 = constructFrom.bind(
+    null,
+    dates.find((date2) => typeof date2 === "object")
+  );
+  return dates.map(normalize2);
+}
+function startOfDay(date2, options) {
+  const _date = toDate(date2, options?.in);
+  _date.setHours(0, 0, 0, 0);
+  return _date;
+}
+function differenceInCalendarDays(laterDate, earlierDate, options) {
+  const [laterDate_, earlierDate_] = normalizeDates(
+    options?.in,
+    laterDate,
+    earlierDate
+  );
+  const laterStartOfDay = startOfDay(laterDate_);
+  const earlierStartOfDay = startOfDay(earlierDate_);
+  const laterTimestamp = +laterStartOfDay - getTimezoneOffsetInMilliseconds(laterStartOfDay);
+  const earlierTimestamp = +earlierStartOfDay - getTimezoneOffsetInMilliseconds(earlierStartOfDay);
+  return Math.round((laterTimestamp - earlierTimestamp) / millisecondsInDay);
+}
+function startOfISOWeekYear(date2, options) {
+  const year = getISOWeekYear(date2, options);
+  const fourthOfJanuary = constructFrom(date2, 0);
+  fourthOfJanuary.setFullYear(year, 0, 4);
+  fourthOfJanuary.setHours(0, 0, 0, 0);
+  return startOfISOWeek(fourthOfJanuary);
+}
+function constructNow(date2) {
+  return constructFrom(date2, Date.now());
+}
+function isSameDay(laterDate, earlierDate, options) {
+  const [dateLeft_, dateRight_] = normalizeDates(
+    options?.in,
+    laterDate,
+    earlierDate
+  );
+  return +startOfDay(dateLeft_) === +startOfDay(dateRight_);
+}
+function isDate(value) {
+  return value instanceof Date || typeof value === "object" && Object.prototype.toString.call(value) === "[object Date]";
+}
+function isValid(date2) {
+  return !(!isDate(date2) && typeof date2 !== "number" || isNaN(+toDate(date2)));
+}
+function startOfYear(date2, options) {
+  const date_ = toDate(date2, options?.in);
+  date_.setFullYear(date_.getFullYear(), 0, 1);
+  date_.setHours(0, 0, 0, 0);
+  return date_;
+}
+const formatDistanceLocale = {
+  lessThanXSeconds: {
+    one: "less than a second",
+    other: "less than {{count}} seconds"
+  },
+  xSeconds: {
+    one: "1 second",
+    other: "{{count}} seconds"
+  },
+  halfAMinute: "half a minute",
+  lessThanXMinutes: {
+    one: "less than a minute",
+    other: "less than {{count}} minutes"
+  },
+  xMinutes: {
+    one: "1 minute",
+    other: "{{count}} minutes"
+  },
+  aboutXHours: {
+    one: "about 1 hour",
+    other: "about {{count}} hours"
+  },
+  xHours: {
+    one: "1 hour",
+    other: "{{count}} hours"
+  },
+  xDays: {
+    one: "1 day",
+    other: "{{count}} days"
+  },
+  aboutXWeeks: {
+    one: "about 1 week",
+    other: "about {{count}} weeks"
+  },
+  xWeeks: {
+    one: "1 week",
+    other: "{{count}} weeks"
+  },
+  aboutXMonths: {
+    one: "about 1 month",
+    other: "about {{count}} months"
+  },
+  xMonths: {
+    one: "1 month",
+    other: "{{count}} months"
+  },
+  aboutXYears: {
+    one: "about 1 year",
+    other: "about {{count}} years"
+  },
+  xYears: {
+    one: "1 year",
+    other: "{{count}} years"
+  },
+  overXYears: {
+    one: "over 1 year",
+    other: "over {{count}} years"
+  },
+  almostXYears: {
+    one: "almost 1 year",
+    other: "almost {{count}} years"
+  }
+};
+const formatDistance = (token, count, options) => {
+  let result;
+  const tokenValue = formatDistanceLocale[token];
+  if (typeof tokenValue === "string") {
+    result = tokenValue;
+  } else if (count === 1) {
+    result = tokenValue.one;
+  } else {
+    result = tokenValue.other.replace("{{count}}", count.toString());
+  }
+  if (options?.addSuffix) {
+    if (options.comparison && options.comparison > 0) {
+      return "in " + result;
+    } else {
+      return result + " ago";
+    }
+  }
+  return result;
+};
+function buildFormatLongFn(args) {
+  return (options = {}) => {
+    const width = options.width ? String(options.width) : args.defaultWidth;
+    const format2 = args.formats[width] || args.formats[args.defaultWidth];
+    return format2;
+  };
+}
+const dateFormats = {
+  full: "EEEE, MMMM do, y",
+  long: "MMMM do, y",
+  medium: "MMM d, y",
+  short: "MM/dd/yyyy"
+};
+const timeFormats = {
+  full: "h:mm:ss a zzzz",
+  long: "h:mm:ss a z",
+  medium: "h:mm:ss a",
+  short: "h:mm a"
+};
+const dateTimeFormats = {
+  full: "{{date}} 'at' {{time}}",
+  long: "{{date}} 'at' {{time}}",
+  medium: "{{date}}, {{time}}",
+  short: "{{date}}, {{time}}"
+};
+const formatLong = {
+  date: buildFormatLongFn({
+    formats: dateFormats,
+    defaultWidth: "full"
+  }),
+  time: buildFormatLongFn({
+    formats: timeFormats,
+    defaultWidth: "full"
+  }),
+  dateTime: buildFormatLongFn({
+    formats: dateTimeFormats,
+    defaultWidth: "full"
+  })
+};
+const formatRelativeLocale = {
+  lastWeek: "'last' eeee 'at' p",
+  yesterday: "'yesterday at' p",
+  today: "'today at' p",
+  tomorrow: "'tomorrow at' p",
+  nextWeek: "eeee 'at' p",
+  other: "P"
+};
+const formatRelative = (token, _date, _baseDate, _options) => formatRelativeLocale[token];
+function buildLocalizeFn(args) {
+  return (value, options) => {
+    const context = options?.context ? String(options.context) : "standalone";
+    let valuesArray;
+    if (context === "formatting" && args.formattingValues) {
+      const defaultWidth = args.defaultFormattingWidth || args.defaultWidth;
+      const width = options?.width ? String(options.width) : defaultWidth;
+      valuesArray = args.formattingValues[width] || args.formattingValues[defaultWidth];
+    } else {
+      const defaultWidth = args.defaultWidth;
+      const width = options?.width ? String(options.width) : args.defaultWidth;
+      valuesArray = args.values[width] || args.values[defaultWidth];
+    }
+    const index = args.argumentCallback ? args.argumentCallback(value) : value;
+    return valuesArray[index];
+  };
+}
+const eraValues = {
+  narrow: ["B", "A"],
+  abbreviated: ["BC", "AD"],
+  wide: ["Before Christ", "Anno Domini"]
+};
+const quarterValues = {
+  narrow: ["1", "2", "3", "4"],
+  abbreviated: ["Q1", "Q2", "Q3", "Q4"],
+  wide: ["1st quarter", "2nd quarter", "3rd quarter", "4th quarter"]
+};
+const monthValues = {
+  narrow: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  abbreviated: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  wide: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ]
+};
+const dayValues = {
+  narrow: ["S", "M", "T", "W", "T", "F", "S"],
+  short: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  abbreviated: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  wide: [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+  ]
+};
+const dayPeriodValues = {
+  narrow: {
+    am: "a",
+    pm: "p",
+    midnight: "mi",
+    noon: "n",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  },
+  abbreviated: {
+    am: "AM",
+    pm: "PM",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  },
+  wide: {
+    am: "a.m.",
+    pm: "p.m.",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  }
+};
+const formattingDayPeriodValues = {
+  narrow: {
+    am: "a",
+    pm: "p",
+    midnight: "mi",
+    noon: "n",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  },
+  abbreviated: {
+    am: "AM",
+    pm: "PM",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  },
+  wide: {
+    am: "a.m.",
+    pm: "p.m.",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  }
+};
+const ordinalNumber = (dirtyNumber, _options) => {
+  const number2 = Number(dirtyNumber);
+  const rem100 = number2 % 100;
+  if (rem100 > 20 || rem100 < 10) {
+    switch (rem100 % 10) {
+      case 1:
+        return number2 + "st";
+      case 2:
+        return number2 + "nd";
+      case 3:
+        return number2 + "rd";
+    }
+  }
+  return number2 + "th";
+};
+const localize = {
+  ordinalNumber,
+  era: buildLocalizeFn({
+    values: eraValues,
+    defaultWidth: "wide"
+  }),
+  quarter: buildLocalizeFn({
+    values: quarterValues,
+    defaultWidth: "wide",
+    argumentCallback: (quarter) => quarter - 1
+  }),
+  month: buildLocalizeFn({
+    values: monthValues,
+    defaultWidth: "wide"
+  }),
+  day: buildLocalizeFn({
+    values: dayValues,
+    defaultWidth: "wide"
+  }),
+  dayPeriod: buildLocalizeFn({
+    values: dayPeriodValues,
+    defaultWidth: "wide",
+    formattingValues: formattingDayPeriodValues,
+    defaultFormattingWidth: "wide"
+  })
+};
+function buildMatchFn(args) {
+  return (string2, options = {}) => {
+    const width = options.width;
+    const matchPattern = width && args.matchPatterns[width] || args.matchPatterns[args.defaultMatchWidth];
+    const matchResult = string2.match(matchPattern);
+    if (!matchResult) {
+      return null;
+    }
+    const matchedString = matchResult[0];
+    const parsePatterns = width && args.parsePatterns[width] || args.parsePatterns[args.defaultParseWidth];
+    const key = Array.isArray(parsePatterns) ? findIndex(parsePatterns, (pattern) => pattern.test(matchedString)) : (
+      // [TODO] -- I challenge you to fix the type
+      findKey(parsePatterns, (pattern) => pattern.test(matchedString))
+    );
+    let value;
+    value = args.valueCallback ? args.valueCallback(key) : key;
+    value = options.valueCallback ? (
+      // [TODO] -- I challenge you to fix the type
+      options.valueCallback(value)
+    ) : value;
+    const rest = string2.slice(matchedString.length);
+    return { value, rest };
+  };
+}
+function findKey(object2, predicate) {
+  for (const key in object2) {
+    if (Object.prototype.hasOwnProperty.call(object2, key) && predicate(object2[key])) {
+      return key;
+    }
+  }
+  return void 0;
+}
+function findIndex(array2, predicate) {
+  for (let key = 0; key < array2.length; key++) {
+    if (predicate(array2[key])) {
+      return key;
+    }
+  }
+  return void 0;
+}
+function buildMatchPatternFn(args) {
+  return (string2, options = {}) => {
+    const matchResult = string2.match(args.matchPattern);
+    if (!matchResult) return null;
+    const matchedString = matchResult[0];
+    const parseResult = string2.match(args.parsePattern);
+    if (!parseResult) return null;
+    let value = args.valueCallback ? args.valueCallback(parseResult[0]) : parseResult[0];
+    value = options.valueCallback ? options.valueCallback(value) : value;
+    const rest = string2.slice(matchedString.length);
+    return { value, rest };
+  };
+}
+const matchOrdinalNumberPattern = /^(\d+)(th|st|nd|rd)?/i;
+const parseOrdinalNumberPattern = /\d+/i;
+const matchEraPatterns = {
+  narrow: /^(b|a)/i,
+  abbreviated: /^(b\.?\s?c\.?|b\.?\s?c\.?\s?e\.?|a\.?\s?d\.?|c\.?\s?e\.?)/i,
+  wide: /^(before christ|before common era|anno domini|common era)/i
+};
+const parseEraPatterns = {
+  any: [/^b/i, /^(a|c)/i]
+};
+const matchQuarterPatterns = {
+  narrow: /^[1234]/i,
+  abbreviated: /^q[1234]/i,
+  wide: /^[1234](th|st|nd|rd)? quarter/i
+};
+const parseQuarterPatterns = {
+  any: [/1/i, /2/i, /3/i, /4/i]
+};
+const matchMonthPatterns = {
+  narrow: /^[jfmasond]/i,
+  abbreviated: /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i,
+  wide: /^(january|february|march|april|may|june|july|august|september|october|november|december)/i
+};
+const parseMonthPatterns = {
+  narrow: [
+    /^j/i,
+    /^f/i,
+    /^m/i,
+    /^a/i,
+    /^m/i,
+    /^j/i,
+    /^j/i,
+    /^a/i,
+    /^s/i,
+    /^o/i,
+    /^n/i,
+    /^d/i
+  ],
+  any: [
+    /^ja/i,
+    /^f/i,
+    /^mar/i,
+    /^ap/i,
+    /^may/i,
+    /^jun/i,
+    /^jul/i,
+    /^au/i,
+    /^s/i,
+    /^o/i,
+    /^n/i,
+    /^d/i
+  ]
+};
+const matchDayPatterns = {
+  narrow: /^[smtwf]/i,
+  short: /^(su|mo|tu|we|th|fr|sa)/i,
+  abbreviated: /^(sun|mon|tue|wed|thu|fri|sat)/i,
+  wide: /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)/i
+};
+const parseDayPatterns = {
+  narrow: [/^s/i, /^m/i, /^t/i, /^w/i, /^t/i, /^f/i, /^s/i],
+  any: [/^su/i, /^m/i, /^tu/i, /^w/i, /^th/i, /^f/i, /^sa/i]
+};
+const matchDayPeriodPatterns = {
+  narrow: /^(a|p|mi|n|(in the|at) (morning|afternoon|evening|night))/i,
+  any: /^([ap]\.?\s?m\.?|midnight|noon|(in the|at) (morning|afternoon|evening|night))/i
+};
+const parseDayPeriodPatterns = {
+  any: {
+    am: /^a/i,
+    pm: /^p/i,
+    midnight: /^mi/i,
+    noon: /^no/i,
+    morning: /morning/i,
+    afternoon: /afternoon/i,
+    evening: /evening/i,
+    night: /night/i
+  }
+};
+const match = {
+  ordinalNumber: buildMatchPatternFn({
+    matchPattern: matchOrdinalNumberPattern,
+    parsePattern: parseOrdinalNumberPattern,
+    valueCallback: (value) => parseInt(value, 10)
+  }),
+  era: buildMatchFn({
+    matchPatterns: matchEraPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseEraPatterns,
+    defaultParseWidth: "any"
+  }),
+  quarter: buildMatchFn({
+    matchPatterns: matchQuarterPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseQuarterPatterns,
+    defaultParseWidth: "any",
+    valueCallback: (index) => index + 1
+  }),
+  month: buildMatchFn({
+    matchPatterns: matchMonthPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseMonthPatterns,
+    defaultParseWidth: "any"
+  }),
+  day: buildMatchFn({
+    matchPatterns: matchDayPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseDayPatterns,
+    defaultParseWidth: "any"
+  }),
+  dayPeriod: buildMatchFn({
+    matchPatterns: matchDayPeriodPatterns,
+    defaultMatchWidth: "any",
+    parsePatterns: parseDayPeriodPatterns,
+    defaultParseWidth: "any"
+  })
+};
+const enUS = {
+  code: "en-US",
+  formatDistance,
+  formatLong,
+  formatRelative,
+  localize,
+  match,
+  options: {
+    weekStartsOn: 0,
+    firstWeekContainsDate: 1
+  }
+};
+function getDayOfYear(date2, options) {
+  const _date = toDate(date2, options?.in);
+  const diff = differenceInCalendarDays(_date, startOfYear(_date));
+  const dayOfYear = diff + 1;
+  return dayOfYear;
+}
+function getISOWeek(date2, options) {
+  const _date = toDate(date2, options?.in);
+  const diff = +startOfISOWeek(_date) - +startOfISOWeekYear(_date);
+  return Math.round(diff / millisecondsInWeek) + 1;
+}
+function getWeekYear(date2, options) {
+  const _date = toDate(date2, options?.in);
+  const year = _date.getFullYear();
+  const defaultOptions2 = getDefaultOptions();
+  const firstWeekContainsDate = options?.firstWeekContainsDate ?? options?.locale?.options?.firstWeekContainsDate ?? defaultOptions2.firstWeekContainsDate ?? defaultOptions2.locale?.options?.firstWeekContainsDate ?? 1;
+  const firstWeekOfNextYear = constructFrom(options?.in || date2, 0);
+  firstWeekOfNextYear.setFullYear(year + 1, 0, firstWeekContainsDate);
+  firstWeekOfNextYear.setHours(0, 0, 0, 0);
+  const startOfNextYear = startOfWeek(firstWeekOfNextYear, options);
+  const firstWeekOfThisYear = constructFrom(options?.in || date2, 0);
+  firstWeekOfThisYear.setFullYear(year, 0, firstWeekContainsDate);
+  firstWeekOfThisYear.setHours(0, 0, 0, 0);
+  const startOfThisYear = startOfWeek(firstWeekOfThisYear, options);
+  if (+_date >= +startOfNextYear) {
+    return year + 1;
+  } else if (+_date >= +startOfThisYear) {
+    return year;
+  } else {
+    return year - 1;
+  }
+}
+function startOfWeekYear(date2, options) {
+  const defaultOptions2 = getDefaultOptions();
+  const firstWeekContainsDate = options?.firstWeekContainsDate ?? options?.locale?.options?.firstWeekContainsDate ?? defaultOptions2.firstWeekContainsDate ?? defaultOptions2.locale?.options?.firstWeekContainsDate ?? 1;
+  const year = getWeekYear(date2, options);
+  const firstWeek = constructFrom(options?.in || date2, 0);
+  firstWeek.setFullYear(year, 0, firstWeekContainsDate);
+  firstWeek.setHours(0, 0, 0, 0);
+  const _date = startOfWeek(firstWeek, options);
+  return _date;
+}
+function getWeek(date2, options) {
+  const _date = toDate(date2, options?.in);
+  const diff = +startOfWeek(_date, options) - +startOfWeekYear(_date, options);
+  return Math.round(diff / millisecondsInWeek) + 1;
+}
+function addLeadingZeros(number2, targetLength) {
+  const sign2 = number2 < 0 ? "-" : "";
+  const output = Math.abs(number2).toString().padStart(targetLength, "0");
+  return sign2 + output;
+}
+const lightFormatters = {
+  // Year
+  y(date2, token) {
+    const signedYear = date2.getFullYear();
+    const year = signedYear > 0 ? signedYear : 1 - signedYear;
+    return addLeadingZeros(token === "yy" ? year % 100 : year, token.length);
+  },
+  // Month
+  M(date2, token) {
+    const month = date2.getMonth();
+    return token === "M" ? String(month + 1) : addLeadingZeros(month + 1, 2);
+  },
+  // Day of the month
+  d(date2, token) {
+    return addLeadingZeros(date2.getDate(), token.length);
+  },
+  // AM or PM
+  a(date2, token) {
+    const dayPeriodEnumValue = date2.getHours() / 12 >= 1 ? "pm" : "am";
+    switch (token) {
+      case "a":
+      case "aa":
+        return dayPeriodEnumValue.toUpperCase();
+      case "aaa":
+        return dayPeriodEnumValue;
+      case "aaaaa":
+        return dayPeriodEnumValue[0];
+      case "aaaa":
+      default:
+        return dayPeriodEnumValue === "am" ? "a.m." : "p.m.";
+    }
+  },
+  // Hour [1-12]
+  h(date2, token) {
+    return addLeadingZeros(date2.getHours() % 12 || 12, token.length);
+  },
+  // Hour [0-23]
+  H(date2, token) {
+    return addLeadingZeros(date2.getHours(), token.length);
+  },
+  // Minute
+  m(date2, token) {
+    return addLeadingZeros(date2.getMinutes(), token.length);
+  },
+  // Second
+  s(date2, token) {
+    return addLeadingZeros(date2.getSeconds(), token.length);
+  },
+  // Fraction of second
+  S(date2, token) {
+    const numberOfDigits = token.length;
+    const milliseconds = date2.getMilliseconds();
+    const fractionalSeconds = Math.trunc(
+      milliseconds * Math.pow(10, numberOfDigits - 3)
+    );
+    return addLeadingZeros(fractionalSeconds, token.length);
+  }
+};
+const dayPeriodEnum = {
+  midnight: "midnight",
+  noon: "noon",
+  morning: "morning",
+  afternoon: "afternoon",
+  evening: "evening",
+  night: "night"
+};
+const formatters = {
+  // Era
+  G: function(date2, token, localize2) {
+    const era = date2.getFullYear() > 0 ? 1 : 0;
+    switch (token) {
+      // AD, BC
+      case "G":
+      case "GG":
+      case "GGG":
+        return localize2.era(era, { width: "abbreviated" });
+      // A, B
+      case "GGGGG":
+        return localize2.era(era, { width: "narrow" });
+      // Anno Domini, Before Christ
+      case "GGGG":
+      default:
+        return localize2.era(era, { width: "wide" });
+    }
+  },
+  // Year
+  y: function(date2, token, localize2) {
+    if (token === "yo") {
+      const signedYear = date2.getFullYear();
+      const year = signedYear > 0 ? signedYear : 1 - signedYear;
+      return localize2.ordinalNumber(year, { unit: "year" });
+    }
+    return lightFormatters.y(date2, token);
+  },
+  // Local week-numbering year
+  Y: function(date2, token, localize2, options) {
+    const signedWeekYear = getWeekYear(date2, options);
+    const weekYear = signedWeekYear > 0 ? signedWeekYear : 1 - signedWeekYear;
+    if (token === "YY") {
+      const twoDigitYear = weekYear % 100;
+      return addLeadingZeros(twoDigitYear, 2);
+    }
+    if (token === "Yo") {
+      return localize2.ordinalNumber(weekYear, { unit: "year" });
+    }
+    return addLeadingZeros(weekYear, token.length);
+  },
+  // ISO week-numbering year
+  R: function(date2, token) {
+    const isoWeekYear = getISOWeekYear(date2);
+    return addLeadingZeros(isoWeekYear, token.length);
+  },
+  // Extended year. This is a single number designating the year of this calendar system.
+  // The main difference between `y` and `u` localizers are B.C. years:
+  // | Year | `y` | `u` |
+  // |------|-----|-----|
+  // | AC 1 |   1 |   1 |
+  // | BC 1 |   1 |   0 |
+  // | BC 2 |   2 |  -1 |
+  // Also `yy` always returns the last two digits of a year,
+  // while `uu` pads single digit years to 2 characters and returns other years unchanged.
+  u: function(date2, token) {
+    const year = date2.getFullYear();
+    return addLeadingZeros(year, token.length);
+  },
+  // Quarter
+  Q: function(date2, token, localize2) {
+    const quarter = Math.ceil((date2.getMonth() + 1) / 3);
+    switch (token) {
+      // 1, 2, 3, 4
+      case "Q":
+        return String(quarter);
+      // 01, 02, 03, 04
+      case "QQ":
+        return addLeadingZeros(quarter, 2);
+      // 1st, 2nd, 3rd, 4th
+      case "Qo":
+        return localize2.ordinalNumber(quarter, { unit: "quarter" });
+      // Q1, Q2, Q3, Q4
+      case "QQQ":
+        return localize2.quarter(quarter, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // 1, 2, 3, 4 (narrow quarter; could be not numerical)
+      case "QQQQQ":
+        return localize2.quarter(quarter, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // 1st quarter, 2nd quarter, ...
+      case "QQQQ":
+      default:
+        return localize2.quarter(quarter, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Stand-alone quarter
+  q: function(date2, token, localize2) {
+    const quarter = Math.ceil((date2.getMonth() + 1) / 3);
+    switch (token) {
+      // 1, 2, 3, 4
+      case "q":
+        return String(quarter);
+      // 01, 02, 03, 04
+      case "qq":
+        return addLeadingZeros(quarter, 2);
+      // 1st, 2nd, 3rd, 4th
+      case "qo":
+        return localize2.ordinalNumber(quarter, { unit: "quarter" });
+      // Q1, Q2, Q3, Q4
+      case "qqq":
+        return localize2.quarter(quarter, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // 1, 2, 3, 4 (narrow quarter; could be not numerical)
+      case "qqqqq":
+        return localize2.quarter(quarter, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // 1st quarter, 2nd quarter, ...
+      case "qqqq":
+      default:
+        return localize2.quarter(quarter, {
+          width: "wide",
+          context: "standalone"
+        });
+    }
+  },
+  // Month
+  M: function(date2, token, localize2) {
+    const month = date2.getMonth();
+    switch (token) {
+      case "M":
+      case "MM":
+        return lightFormatters.M(date2, token);
+      // 1st, 2nd, ..., 12th
+      case "Mo":
+        return localize2.ordinalNumber(month + 1, { unit: "month" });
+      // Jan, Feb, ..., Dec
+      case "MMM":
+        return localize2.month(month, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // J, F, ..., D
+      case "MMMMM":
+        return localize2.month(month, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // January, February, ..., December
+      case "MMMM":
+      default:
+        return localize2.month(month, { width: "wide", context: "formatting" });
+    }
+  },
+  // Stand-alone month
+  L: function(date2, token, localize2) {
+    const month = date2.getMonth();
+    switch (token) {
+      // 1, 2, ..., 12
+      case "L":
+        return String(month + 1);
+      // 01, 02, ..., 12
+      case "LL":
+        return addLeadingZeros(month + 1, 2);
+      // 1st, 2nd, ..., 12th
+      case "Lo":
+        return localize2.ordinalNumber(month + 1, { unit: "month" });
+      // Jan, Feb, ..., Dec
+      case "LLL":
+        return localize2.month(month, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // J, F, ..., D
+      case "LLLLL":
+        return localize2.month(month, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // January, February, ..., December
+      case "LLLL":
+      default:
+        return localize2.month(month, { width: "wide", context: "standalone" });
+    }
+  },
+  // Local week of year
+  w: function(date2, token, localize2, options) {
+    const week = getWeek(date2, options);
+    if (token === "wo") {
+      return localize2.ordinalNumber(week, { unit: "week" });
+    }
+    return addLeadingZeros(week, token.length);
+  },
+  // ISO week of year
+  I: function(date2, token, localize2) {
+    const isoWeek = getISOWeek(date2);
+    if (token === "Io") {
+      return localize2.ordinalNumber(isoWeek, { unit: "week" });
+    }
+    return addLeadingZeros(isoWeek, token.length);
+  },
+  // Day of the month
+  d: function(date2, token, localize2) {
+    if (token === "do") {
+      return localize2.ordinalNumber(date2.getDate(), { unit: "date" });
+    }
+    return lightFormatters.d(date2, token);
+  },
+  // Day of year
+  D: function(date2, token, localize2) {
+    const dayOfYear = getDayOfYear(date2);
+    if (token === "Do") {
+      return localize2.ordinalNumber(dayOfYear, { unit: "dayOfYear" });
+    }
+    return addLeadingZeros(dayOfYear, token.length);
+  },
+  // Day of week
+  E: function(date2, token, localize2) {
+    const dayOfWeek = date2.getDay();
+    switch (token) {
+      // Tue
+      case "E":
+      case "EE":
+      case "EEE":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "EEEEE":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "EEEEEE":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "EEEE":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Local day of week
+  e: function(date2, token, localize2, options) {
+    const dayOfWeek = date2.getDay();
+    const localDayOfWeek = (dayOfWeek - options.weekStartsOn + 8) % 7 || 7;
+    switch (token) {
+      // Numerical value (Nth day of week with current locale or weekStartsOn)
+      case "e":
+        return String(localDayOfWeek);
+      // Padded numerical value
+      case "ee":
+        return addLeadingZeros(localDayOfWeek, 2);
+      // 1st, 2nd, ..., 7th
+      case "eo":
+        return localize2.ordinalNumber(localDayOfWeek, { unit: "day" });
+      case "eee":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "eeeee":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "eeeeee":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "eeee":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Stand-alone local day of week
+  c: function(date2, token, localize2, options) {
+    const dayOfWeek = date2.getDay();
+    const localDayOfWeek = (dayOfWeek - options.weekStartsOn + 8) % 7 || 7;
+    switch (token) {
+      // Numerical value (same as in `e`)
+      case "c":
+        return String(localDayOfWeek);
+      // Padded numerical value
+      case "cc":
+        return addLeadingZeros(localDayOfWeek, token.length);
+      // 1st, 2nd, ..., 7th
+      case "co":
+        return localize2.ordinalNumber(localDayOfWeek, { unit: "day" });
+      case "ccc":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // T
+      case "ccccc":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // Tu
+      case "cccccc":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "standalone"
+        });
+      // Tuesday
+      case "cccc":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "standalone"
+        });
+    }
+  },
+  // ISO day of week
+  i: function(date2, token, localize2) {
+    const dayOfWeek = date2.getDay();
+    const isoDayOfWeek = dayOfWeek === 0 ? 7 : dayOfWeek;
+    switch (token) {
+      // 2
+      case "i":
+        return String(isoDayOfWeek);
+      // 02
+      case "ii":
+        return addLeadingZeros(isoDayOfWeek, token.length);
+      // 2nd
+      case "io":
+        return localize2.ordinalNumber(isoDayOfWeek, { unit: "day" });
+      // Tue
+      case "iii":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "iiiii":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "iiiiii":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "iiii":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // AM or PM
+  a: function(date2, token, localize2) {
+    const hours = date2.getHours();
+    const dayPeriodEnumValue = hours / 12 >= 1 ? "pm" : "am";
+    switch (token) {
+      case "a":
+      case "aa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "aaa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        }).toLowerCase();
+      case "aaaaa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "aaaa":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // AM, PM, midnight, noon
+  b: function(date2, token, localize2) {
+    const hours = date2.getHours();
+    let dayPeriodEnumValue;
+    if (hours === 12) {
+      dayPeriodEnumValue = dayPeriodEnum.noon;
+    } else if (hours === 0) {
+      dayPeriodEnumValue = dayPeriodEnum.midnight;
+    } else {
+      dayPeriodEnumValue = hours / 12 >= 1 ? "pm" : "am";
+    }
+    switch (token) {
+      case "b":
+      case "bb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "bbb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        }).toLowerCase();
+      case "bbbbb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "bbbb":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // in the morning, in the afternoon, in the evening, at night
+  B: function(date2, token, localize2) {
+    const hours = date2.getHours();
+    let dayPeriodEnumValue;
+    if (hours >= 17) {
+      dayPeriodEnumValue = dayPeriodEnum.evening;
+    } else if (hours >= 12) {
+      dayPeriodEnumValue = dayPeriodEnum.afternoon;
+    } else if (hours >= 4) {
+      dayPeriodEnumValue = dayPeriodEnum.morning;
+    } else {
+      dayPeriodEnumValue = dayPeriodEnum.night;
+    }
+    switch (token) {
+      case "B":
+      case "BB":
+      case "BBB":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "BBBBB":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "BBBB":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Hour [1-12]
+  h: function(date2, token, localize2) {
+    if (token === "ho") {
+      let hours = date2.getHours() % 12;
+      if (hours === 0) hours = 12;
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return lightFormatters.h(date2, token);
+  },
+  // Hour [0-23]
+  H: function(date2, token, localize2) {
+    if (token === "Ho") {
+      return localize2.ordinalNumber(date2.getHours(), { unit: "hour" });
+    }
+    return lightFormatters.H(date2, token);
+  },
+  // Hour [0-11]
+  K: function(date2, token, localize2) {
+    const hours = date2.getHours() % 12;
+    if (token === "Ko") {
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return addLeadingZeros(hours, token.length);
+  },
+  // Hour [1-24]
+  k: function(date2, token, localize2) {
+    let hours = date2.getHours();
+    if (hours === 0) hours = 24;
+    if (token === "ko") {
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return addLeadingZeros(hours, token.length);
+  },
+  // Minute
+  m: function(date2, token, localize2) {
+    if (token === "mo") {
+      return localize2.ordinalNumber(date2.getMinutes(), { unit: "minute" });
+    }
+    return lightFormatters.m(date2, token);
+  },
+  // Second
+  s: function(date2, token, localize2) {
+    if (token === "so") {
+      return localize2.ordinalNumber(date2.getSeconds(), { unit: "second" });
+    }
+    return lightFormatters.s(date2, token);
+  },
+  // Fraction of second
+  S: function(date2, token) {
+    return lightFormatters.S(date2, token);
+  },
+  // Timezone (ISO-8601. If offset is 0, output is always `'Z'`)
+  X: function(date2, token, _localize) {
+    const timezoneOffset = date2.getTimezoneOffset();
+    if (timezoneOffset === 0) {
+      return "Z";
+    }
+    switch (token) {
+      // Hours and optional minutes
+      case "X":
+        return formatTimezoneWithOptionalMinutes(timezoneOffset);
+      // Hours, minutes and optional seconds without `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `XX`
+      case "XXXX":
+      case "XX":
+        return formatTimezone(timezoneOffset);
+      // Hours, minutes and optional seconds with `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `XXX`
+      case "XXXXX":
+      case "XXX":
+      // Hours and minutes with `:` delimiter
+      default:
+        return formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (ISO-8601. If offset is 0, output is `'+00:00'` or equivalent)
+  x: function(date2, token, _localize) {
+    const timezoneOffset = date2.getTimezoneOffset();
+    switch (token) {
+      // Hours and optional minutes
+      case "x":
+        return formatTimezoneWithOptionalMinutes(timezoneOffset);
+      // Hours, minutes and optional seconds without `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `xx`
+      case "xxxx":
+      case "xx":
+        return formatTimezone(timezoneOffset);
+      // Hours, minutes and optional seconds with `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `xxx`
+      case "xxxxx":
+      case "xxx":
+      // Hours and minutes with `:` delimiter
+      default:
+        return formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (GMT)
+  O: function(date2, token, _localize) {
+    const timezoneOffset = date2.getTimezoneOffset();
+    switch (token) {
+      // Short
+      case "O":
+      case "OO":
+      case "OOO":
+        return "GMT" + formatTimezoneShort(timezoneOffset, ":");
+      // Long
+      case "OOOO":
+      default:
+        return "GMT" + formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (specific non-location)
+  z: function(date2, token, _localize) {
+    const timezoneOffset = date2.getTimezoneOffset();
+    switch (token) {
+      // Short
+      case "z":
+      case "zz":
+      case "zzz":
+        return "GMT" + formatTimezoneShort(timezoneOffset, ":");
+      // Long
+      case "zzzz":
+      default:
+        return "GMT" + formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Seconds timestamp
+  t: function(date2, token, _localize) {
+    const timestamp = Math.trunc(+date2 / 1e3);
+    return addLeadingZeros(timestamp, token.length);
+  },
+  // Milliseconds timestamp
+  T: function(date2, token, _localize) {
+    return addLeadingZeros(+date2, token.length);
+  }
+};
+function formatTimezoneShort(offset, delimiter = "") {
+  const sign2 = offset > 0 ? "-" : "+";
+  const absOffset = Math.abs(offset);
+  const hours = Math.trunc(absOffset / 60);
+  const minutes = absOffset % 60;
+  if (minutes === 0) {
+    return sign2 + String(hours);
+  }
+  return sign2 + String(hours) + delimiter + addLeadingZeros(minutes, 2);
+}
+function formatTimezoneWithOptionalMinutes(offset, delimiter) {
+  if (offset % 60 === 0) {
+    const sign2 = offset > 0 ? "-" : "+";
+    return sign2 + addLeadingZeros(Math.abs(offset) / 60, 2);
+  }
+  return formatTimezone(offset, delimiter);
+}
+function formatTimezone(offset, delimiter = "") {
+  const sign2 = offset > 0 ? "-" : "+";
+  const absOffset = Math.abs(offset);
+  const hours = addLeadingZeros(Math.trunc(absOffset / 60), 2);
+  const minutes = addLeadingZeros(absOffset % 60, 2);
+  return sign2 + hours + delimiter + minutes;
+}
+const dateLongFormatter = (pattern, formatLong2) => {
+  switch (pattern) {
+    case "P":
+      return formatLong2.date({ width: "short" });
+    case "PP":
+      return formatLong2.date({ width: "medium" });
+    case "PPP":
+      return formatLong2.date({ width: "long" });
+    case "PPPP":
+    default:
+      return formatLong2.date({ width: "full" });
+  }
+};
+const timeLongFormatter = (pattern, formatLong2) => {
+  switch (pattern) {
+    case "p":
+      return formatLong2.time({ width: "short" });
+    case "pp":
+      return formatLong2.time({ width: "medium" });
+    case "ppp":
+      return formatLong2.time({ width: "long" });
+    case "pppp":
+    default:
+      return formatLong2.time({ width: "full" });
+  }
+};
+const dateTimeLongFormatter = (pattern, formatLong2) => {
+  const matchResult = pattern.match(/(P+)(p+)?/) || [];
+  const datePattern = matchResult[1];
+  const timePattern = matchResult[2];
+  if (!timePattern) {
+    return dateLongFormatter(pattern, formatLong2);
+  }
+  let dateTimeFormat;
+  switch (datePattern) {
+    case "P":
+      dateTimeFormat = formatLong2.dateTime({ width: "short" });
+      break;
+    case "PP":
+      dateTimeFormat = formatLong2.dateTime({ width: "medium" });
+      break;
+    case "PPP":
+      dateTimeFormat = formatLong2.dateTime({ width: "long" });
+      break;
+    case "PPPP":
+    default:
+      dateTimeFormat = formatLong2.dateTime({ width: "full" });
+      break;
+  }
+  return dateTimeFormat.replace("{{date}}", dateLongFormatter(datePattern, formatLong2)).replace("{{time}}", timeLongFormatter(timePattern, formatLong2));
+};
+const longFormatters = {
+  p: timeLongFormatter,
+  P: dateTimeLongFormatter
+};
+const dayOfYearTokenRE = /^D+$/;
+const weekYearTokenRE = /^Y+$/;
+const throwTokens = ["D", "DD", "YY", "YYYY"];
+function isProtectedDayOfYearToken(token) {
+  return dayOfYearTokenRE.test(token);
+}
+function isProtectedWeekYearToken(token) {
+  return weekYearTokenRE.test(token);
+}
+function warnOrThrowProtectedError(token, format2, input) {
+  const _message = message(token, format2, input);
+  console.warn(_message);
+  if (throwTokens.includes(token)) throw new RangeError(_message);
+}
+function message(token, format2, input) {
+  const subject = token[0] === "Y" ? "years" : "days of the month";
+  return `Use \`${token.toLowerCase()}\` instead of \`${token}\` (in \`${format2}\`) for formatting ${subject} to the input \`${input}\`; see: https://github.com/date-fns/date-fns/blob/master/docs/unicodeTokens.md`;
+}
+const formattingTokensRegExp = /[yYQqMLwIdDecihHKkms]o|(\w)\1*|''|'(''|[^'])+('|$)|./g;
+const longFormattingTokensRegExp = /P+p+|P+|p+|''|'(''|[^'])+('|$)|./g;
+const escapedStringRegExp = /^'([^]*?)'?$/;
+const doubleQuoteRegExp = /''/g;
+const unescapedLatinCharacterRegExp = /[a-zA-Z]/;
+function format(date2, formatStr, options) {
+  const defaultOptions2 = getDefaultOptions();
+  const locale2 = defaultOptions2.locale ?? enUS;
+  const firstWeekContainsDate = defaultOptions2.firstWeekContainsDate ?? defaultOptions2.locale?.options?.firstWeekContainsDate ?? 1;
+  const weekStartsOn = defaultOptions2.weekStartsOn ?? defaultOptions2.locale?.options?.weekStartsOn ?? 0;
+  const originalDate = toDate(date2, options?.in);
+  if (!isValid(originalDate)) {
+    throw new RangeError("Invalid time value");
+  }
+  let parts = formatStr.match(longFormattingTokensRegExp).map((substring) => {
+    const firstCharacter = substring[0];
+    if (firstCharacter === "p" || firstCharacter === "P") {
+      const longFormatter = longFormatters[firstCharacter];
+      return longFormatter(substring, locale2.formatLong);
+    }
+    return substring;
+  }).join("").match(formattingTokensRegExp).map((substring) => {
+    if (substring === "''") {
+      return { isToken: false, value: "'" };
+    }
+    const firstCharacter = substring[0];
+    if (firstCharacter === "'") {
+      return { isToken: false, value: cleanEscapedString(substring) };
+    }
+    if (formatters[firstCharacter]) {
+      return { isToken: true, value: substring };
+    }
+    if (firstCharacter.match(unescapedLatinCharacterRegExp)) {
+      throw new RangeError(
+        "Format string contains an unescaped latin alphabet character `" + firstCharacter + "`"
+      );
+    }
+    return { isToken: false, value: substring };
+  });
+  if (locale2.localize.preprocessor) {
+    parts = locale2.localize.preprocessor(originalDate, parts);
+  }
+  const formatterOptions = {
+    firstWeekContainsDate,
+    weekStartsOn,
+    locale: locale2
+  };
+  return parts.map((part) => {
+    if (!part.isToken) return part.value;
+    const token = part.value;
+    if (isProtectedWeekYearToken(token) || isProtectedDayOfYearToken(token)) {
+      warnOrThrowProtectedError(token, formatStr, String(date2));
+    }
+    const formatter = formatters[token[0]];
+    return formatter(originalDate, token, locale2.localize, formatterOptions);
+  }).join("");
+}
+function cleanEscapedString(input) {
+  const matched = input.match(escapedStringRegExp);
+  if (!matched) {
+    return input;
+  }
+  return matched[1].replace(doubleQuoteRegExp, "'");
+}
+function isToday(date2, options) {
+  return isSameDay(
+    constructFrom(date2, date2),
+    constructNow(date2)
+  );
+}
+function subDays(date2, amount, options) {
+  return addDays(date2, -1, options);
+}
+function isYesterday(date2, options) {
+  return isSameDay(
+    constructFrom(date2, date2),
+    subDays(constructNow(date2))
+  );
+}
+const QUICK_EMOJIS = ["👍", "❤️", "😂", "😮", "🙏", "🎉", "🔥", "✅"];
+const COMPOSER_EMOJIS = ["😊", "👋", "🙏", "👍", "❤️", "🎉", "🏠", "📐", "✨", "📞", "✅", "🔥"];
+const getMediaBaseUrl = () => {
+  const apiUrl2 = "http://localhost:5001/api";
+  return apiUrl2.replace(/\/api\/?$/, "");
+};
+const formatDateGroupLabel = (dateStr) => {
+  const d2 = new Date(dateStr);
+  if (Number.isNaN(d2.getTime())) return "Recent";
+  if (isToday(d2)) return "Today";
+  if (isYesterday(d2)) return "Yesterday";
+  return format(d2, "MMMM d, yyyy");
+};
+const formatShortTime = (dateStr) => {
+  if (!dateStr) return "";
+  const d2 = new Date(dateStr);
+  if (Number.isNaN(d2.getTime())) return "";
+  if (isToday(d2)) return format(d2, "h:mm a");
+  if (isYesterday(d2)) return "Yesterday";
+  return format(d2, "dd/MM/yy");
+};
+const formatBubbleTime = (dateStr) => {
+  if (!dateStr) return "";
+  const d2 = new Date(dateStr);
+  if (Number.isNaN(d2.getTime())) return "";
+  return format(d2, "h:mm a");
+};
+const LiveChat = () => {
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const isReadOnly = (user.role || "").toUpperCase() === "VIEW_ONLY_ADMIN";
+  const mediaBaseUrl = getMediaBaseUrl();
+  const [contacts, setContacts] = reactExports.useState([]);
+  const [campaigns, setCampaigns] = reactExports.useState([]);
+  const [selectedContact, setSelectedContact] = reactExports.useState(null);
+  const [messages, setMessages] = reactExports.useState([]);
+  const [loadingChats, setLoadingChats] = reactExports.useState(true);
+  const [loadingMessages, setLoadingMessages] = reactExports.useState(false);
+  const [searchTerm, setSearchTerm] = reactExports.useState("");
+  const [filterMode, setFilterMode] = reactExports.useState("all");
+  const [selectedCampaignId, setSelectedCampaignId] = reactExports.useState("");
+  const [botEnabled, setBotEnabled] = reactExports.useState(false);
+  const [togglingBot, setTogglingBot] = reactExports.useState(false);
+  const [composerText, setComposerText] = reactExports.useState("");
+  const [sending, setSending] = reactExports.useState(false);
+  const [replyingTo, setReplyingTo] = reactExports.useState(null);
+  const [showComposerEmoji, setShowComposerEmoji] = reactExports.useState(false);
+  const [activeActionMsgId, setActiveActionMsgId] = reactExports.useState(null);
+  const [reactPickerMsgId, setReactPickerMsgId] = reactExports.useState(null);
+  const [editingMsg, setEditingMsg] = reactExports.useState(null);
+  const [editDraft, setEditDraft] = reactExports.useState("");
+  const [deleteModalMsg, setDeleteModalMsg] = reactExports.useState(null);
+  const [previewImageUrl, setPreviewImageUrl] = reactExports.useState(null);
+  const messagesContainerRef = reactExports.useRef(null);
+  const messageRefs = reactExports.useRef({});
+  const isNearBottomRef = reactExports.useRef(true);
+  const prevContactIdRef = reactExports.useRef(null);
+  const scrollToBottom = reactExports.useCallback((smooth = false) => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: smooth ? "smooth" : "auto"
+    });
+  }, []);
+  const handleScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    isNearBottomRef.current = distanceFromBottom < 120;
+  };
+  const fetchChats = reactExports.useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoadingChats(true);
+      const params = {};
+      if (filterMode === "unread") params.unread = "true";
+      if (selectedCampaignId) params.campaignId = selectedCampaignId;
+      const res = await api.get("/chats", { params });
+      setContacts(res.data || []);
+    } catch (err) {
+      if (!silent) {
+        console.error("[LiveChat] Failed to fetch chats:", err);
+      }
+    } finally {
+      if (!silent) setLoadingChats(false);
+    }
+  }, [filterMode, selectedCampaignId]);
+  const fetchMeta = reactExports.useCallback(async () => {
+    try {
+      const [botRes, campRes] = await Promise.all([
+        api.get("/chats/bot-status"),
+        api.get("/chats/campaigns")
+      ]);
+      setBotEnabled(Boolean(botRes.data?.enabled));
+      setCampaigns(campRes.data || []);
+    } catch (err) {
+      console.error("[LiveChat] Failed to fetch bot/campaigns:", err);
+    }
+  }, []);
+  const markContactRead = reactExports.useCallback(async (contactId) => {
+    if (isReadOnly || !contactId) return;
+    try {
+      await api.post(`/chats/${contactId}/read`);
+      setContacts(
+        (prev) => prev.map((c2) => c2.id === contactId ? { ...c2, unread_count: 0 } : c2)
+      );
+    } catch (err) {
+      console.error("[LiveChat] markAsRead error:", err);
+    }
+  }, [isReadOnly]);
+  const fetchMessages = reactExports.useCallback(async (contactId, silent = false) => {
+    if (!contactId) return;
+    try {
+      if (!silent) setLoadingMessages(true);
+      const res = await api.get(`/chats/${contactId}/messages`);
+      setMessages(res.data || []);
+      const hasUnread = (res.data || []).some((m2) => m2.direction === "inbound" && !m2.is_read);
+      if (hasUnread && !isReadOnly) {
+        markContactRead(contactId);
+      }
+    } catch (err) {
+      if (!silent) {
+        console.error("[LiveChat] Failed to fetch messages:", err);
+        zt.error("Failed to load messages");
+      }
+    } finally {
+      if (!silent) setLoadingMessages(false);
+    }
+  }, [isReadOnly, markContactRead]);
+  reactExports.useEffect(() => {
+    fetchMeta();
+  }, [fetchMeta]);
+  reactExports.useEffect(() => {
+    fetchChats(false);
+    const interval = setInterval(() => fetchChats(true), 1e4);
+    return () => clearInterval(interval);
+  }, [fetchChats]);
+  reactExports.useEffect(() => {
+    if (!selectedContact?.id) {
+      setMessages([]);
+      return;
+    }
+    const contactChanged = prevContactIdRef.current !== selectedContact.id;
+    prevContactIdRef.current = selectedContact.id;
+    if (contactChanged) {
+      isNearBottomRef.current = true;
+    }
+    fetchMessages(selectedContact.id, false);
+    const interval = setInterval(() => fetchMessages(selectedContact.id, true), 5e3);
+    return () => clearInterval(interval);
+  }, [selectedContact?.id, fetchMessages]);
+  reactExports.useEffect(() => {
+    if (isNearBottomRef.current) {
+      scrollToBottom(false);
+    }
+  }, [messages, scrollToBottom]);
+  const handleToggleBot = async () => {
+    if (isReadOnly || togglingBot) return;
+    try {
+      setTogglingBot(true);
+      const nextState = !botEnabled;
+      const res = await api.post("/chats/bot-status", { enabled: nextState });
+      setBotEnabled(Boolean(res.data?.enabled));
+      zt.success(`Auto-reply bot ${res.data?.enabled ? "enabled" : "disabled"}`);
+    } catch (err) {
+      zt.error("Failed to update bot status");
+    } finally {
+      setTogglingBot(false);
+    }
+  };
+  const handleSendMessage = async (e3) => {
+    e3.preventDefault();
+    if (isReadOnly || !selectedContact || !composerText.trim() || sending) return;
+    const text = composerText.trim();
+    const parentMessageId = replyingTo?.message_id || null;
+    try {
+      setSending(true);
+      const res = await api.post("/chats/send", {
+        contactId: selectedContact.id,
+        body: text,
+        parentMessageId
+      });
+      setMessages((prev) => [...prev, res.data]);
+      setComposerText("");
+      setReplyingTo(null);
+      setShowComposerEmoji(false);
+      isNearBottomRef.current = true;
+      setTimeout(() => scrollToBottom(true), 50);
+      fetchChats(true);
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to send WhatsApp message");
+      if (err.response?.data?.message) {
+        setMessages((prev) => [...prev, err.response.data.message]);
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+  const handleReact = async (msg, emoji) => {
+    if (isReadOnly || !selectedContact || !msg.message_id) return;
+    try {
+      const nextEmoji = msg.reaction === emoji ? "" : emoji;
+      await api.post("/chats/react", {
+        contactId: selectedContact.id,
+        messageId: msg.message_id,
+        emoji: nextEmoji
+      });
+      setMessages(
+        (prev) => prev.map((m2) => m2.id === msg.id ? { ...m2, reaction: nextEmoji || null } : m2)
+      );
+      setReactPickerMsgId(null);
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to react");
+    }
+  };
+  const handleSaveEdit = async (e3) => {
+    e3.preventDefault();
+    if (isReadOnly || !editingMsg || !editDraft.trim()) return;
+    try {
+      const res = await api.put(`/chats/messages/${editingMsg.id}`, {
+        content: editDraft.trim()
+      });
+      setMessages((prev) => prev.map((m2) => m2.id === editingMsg.id ? res.data : m2));
+      setEditingMsg(null);
+      setEditDraft("");
+      zt.success("Message updated");
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to edit message");
+    }
+  };
+  const handleDelete = async (mode) => {
+    if (isReadOnly || !deleteModalMsg) return;
+    try {
+      await api.delete(`/chats/messages/${deleteModalMsg.id}`, { params: { mode } });
+      if (mode === "me") {
+        setMessages((prev) => prev.filter((m2) => m2.id !== deleteModalMsg.id));
+      } else {
+        setMessages(
+          (prev) => prev.map(
+            (m2) => m2.id === deleteModalMsg.id ? { ...m2, is_deleted: true, content: "🚫 This message was deleted", reaction: null } : m2
+          )
+        );
+      }
+      setDeleteModalMsg(null);
+      zt.success("Message deleted");
+    } catch (err) {
+      zt.error(err.response?.data?.error || "Failed to delete message");
+    }
+  };
+  const scrollToParentMessage = (parentMessageId) => {
+    const target = messageRefs.current[parentMessageId];
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("ring-2", "ring-orange-400");
+      setTimeout(() => target.classList.remove("ring-2", "ring-orange-400"), 1400);
+    }
+  };
+  const filteredContacts = reactExports.useMemo(() => {
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return contacts;
+    return contacts.filter(
+      (c2) => (c2.name || "").toLowerCase().includes(q) || (c2.phone || "").toLowerCase().includes(q)
+    );
+  }, [contacts, searchTerm]);
+  const groupedMessages = reactExports.useMemo(() => {
+    const groups = [];
+    let currentLabel = null;
+    for (const msg of messages) {
+      const label = formatDateGroupLabel(msg.created_at);
+      if (label !== currentLabel) {
+        currentLabel = label;
+        groups.push({ label, items: [msg] });
+      } else {
+        groups[groups.length - 1].items.push(msg);
+      }
+    }
+    return groups;
+  }, [messages]);
+  const renderStatusTick = (status) => {
+    if (status === "read") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(CheckCheck, { className: "w-3.5 h-3.5 text-sky-500 inline ml-1" });
+    }
+    if (status === "delivered" || status === "sent") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(CheckCheck, { className: "w-3.5 h-3.5 text-slate-400 inline ml-1" });
+    }
+    if (status === "failed") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(CircleAlert, { className: "w-3.5 h-3.5 text-rose-500 inline ml-1", title: "Failed to send" });
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { className: "w-3 h-3 text-slate-400 inline ml-1" });
+  };
+  const renderMessageBody = (msg) => {
+    if (msg.is_deleted) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs italic text-slate-500", children: msg.content });
+    }
+    if (msg.type === "image") {
+      const src = msg.content?.startsWith("http") ? msg.content : `${mediaBaseUrl}${msg.content}`;
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          onClick: () => setPreviewImageUrl(src),
+          className: "block rounded-lg overflow-hidden border border-black/5 max-w-[240px] cursor-pointer",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src,
+              alt: "WhatsApp attachment",
+              className: "max-h-64 w-auto object-cover hover:opacity-95 transition"
+            }
+          )
+        }
+      );
+    }
+    if (msg.type === "document") {
+      const [filePath, fileName] = String(msg.content || "").split("|");
+      const href = filePath?.startsWith("http") ? filePath : `${mediaBaseUrl}${filePath}`;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "a",
+        {
+          href,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          download: fileName || "document",
+          className: "flex items-center gap-3 p-2.5 rounded-xl bg-white/70 border border-slate-200 hover:bg-white transition min-w-[200px]",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-2 rounded-lg bg-orange-50 text-orange-600", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { className: "w-5 h-5" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-bold text-slate-800 truncate", children: fileName || "Document" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-slate-400", children: "Click to download" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { className: "w-4 h-4 text-slate-400 shrink-0" })
+          ]
+        }
+      );
+    }
+    if (msg.type === "contacts") {
+      let parsed = [];
+      try {
+        parsed = JSON.parse(msg.content || "[]");
+      } catch {
+        parsed = [];
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        return /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-600", children: "Shared contact" });
+      }
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2 min-w-[200px]", children: parsed.map((c2, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-2.5 rounded-xl bg-white/80 border border-slate-200 flex items-center gap-2.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(User, { className: "w-4 h-4" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-bold text-slate-800 truncate", children: c2.name?.formatted_name || c2.name?.first_name || "Contact" }),
+          c2.phones?.[0]?.phone && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[11px] text-slate-500 flex items-center gap-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Phone, { className: "w-3 h-3" }),
+            " ",
+            c2.phones[0].phone
+          ] })
+        ] })
+      ] }, idx)) });
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-slate-800 whitespace-pre-wrap break-words leading-relaxed", children: msg.content });
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white rounded-[28px] border border-slate-200 shadow-sm overflow-hidden flex h-[calc(100vh-13rem)] min-h-[540px]", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `${selectedContact ? "hidden md:flex" : "flex"} w-full md:w-[340px] lg:w-[370px] border-r border-slate-200 flex-col bg-white shrink-0`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2.5", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm", children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { className: "w-4 h-4" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-sm font-black text-slate-900 tracking-wide uppercase", children: "Live Chat" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-bold text-slate-400", children: "WhatsApp Cloud API" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: handleToggleBot,
+            disabled: isReadOnly || togglingBot,
+            title: isReadOnly ? "Read-only access" : "Toggle global auto-reply bot",
+            className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition ${botEnabled ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-200"} ${isReadOnly ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:opacity-90"}`,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { className: "w-3.5 h-3.5" }),
+              "Bot: ",
+              botEnabled ? "ON" : "OFF"
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3 border-b border-slate-100 space-y-2.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "text",
+              value: searchTerm,
+              onChange: (e3) => setSearchTerm(e3.target.value),
+              placeholder: "Search name or phone...",
+              className: "w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setFilterMode("all"),
+              className: `px-3 py-1 rounded-full text-[11px] font-bold transition ${filterMode === "all" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`,
+              children: "All"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setFilterMode("unread"),
+              className: `px-3 py-1 rounded-full text-[11px] font-bold transition ${filterMode === "unread" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`,
+              children: "Unread"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "select",
+            {
+              value: selectedCampaignId,
+              onChange: (e3) => setSelectedCampaignId(e3.target.value),
+              className: "ml-auto max-w-[140px] px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 focus:outline-none",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", children: "Campaigns" }),
+                campaigns.map((camp) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: camp.id, children: camp.name }, camp.id))
+              ]
+            }
+          )
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 overflow-y-auto divide-y divide-slate-100", children: loadingChats ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-8 text-center text-xs text-slate-400", children: "Loading conversations..." }) : filteredContacts.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-8 text-center text-xs text-slate-400", children: "No conversations found." }) : filteredContacts.map((contact) => {
+        const isSelected = selectedContact?.id === contact.id;
+        const initial = (contact.name || contact.phone || "?").charAt(0).toUpperCase();
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              setSelectedContact(contact);
+              setReplyingTo(null);
+              setEditingMsg(null);
+            },
+            className: `w-full text-left px-4 py-3 flex items-center gap-3 transition hover:bg-slate-50 ${isSelected ? "bg-emerald-50/70" : ""}`,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-black text-sm flex items-center justify-center shrink-0", children: initial }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-bold text-slate-900 truncate", children: contact.name || contact.phone }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-slate-400 shrink-0", children: formatShortTime(contact.last_message_at) })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-2 mt-0.5", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-500 truncate", children: contact.last_message || contact.phone }),
+                  contact.unread_count > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-black flex items-center justify-center shrink-0", children: contact.unread_count })
+                ] })
+              ] })
+            ]
+          },
+          contact.id
+        );
+      }) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `${selectedContact ? "flex" : "hidden md:flex"} flex-1 flex-col bg-[#efeae2]`, children: !selectedContact ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 flex flex-col items-center justify-center text-center p-8", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center text-emerald-500 mb-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageSquare, { className: "w-8 h-8" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-black text-slate-800", children: "Cookscape Live Chat" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-500 mt-1 max-w-xs", children: "Select a conversation from the left to view WhatsApp messages, reply, react, or manage chats." })
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setSelectedContact(null),
+              className: "md:hidden p-1.5 rounded-lg hover:bg-slate-100 text-slate-600",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { className: "w-5 h-5" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-black text-sm flex items-center justify-center shrink-0", children: (selectedContact.name || selectedContact.phone || "?").charAt(0).toUpperCase() }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-bold text-slate-900 truncate", children: selectedContact.name || selectedContact.phone }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-slate-500", children: selectedContact.phone })
+          ] })
+        ] }),
+        isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider", children: "Read Only" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          ref: messagesContainerRef,
+          onScroll: handleScroll,
+          className: "flex-1 overflow-y-auto px-4 py-4 space-y-4",
+          children: loadingMessages ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-center text-xs text-slate-500 py-8", children: "Loading messages..." }) : groupedMessages.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-center text-xs text-slate-500 py-8", children: "No messages yet." }) : groupedMessages.map((group) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sticky top-1 z-10 flex justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm shadow-sm text-[10px] font-bold text-slate-600 border border-slate-200/70", children: group.label }) }),
+            group.items.map((msg) => {
+              const isOutbound = msg.direction === "outbound";
+              return /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  ref: (el) => {
+                    if (msg.message_id && el) messageRefs.current[msg.message_id] = el;
+                  },
+                  className: `flex ${isOutbound ? "justify-end" : "justify-start"}`,
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "group relative max-w-[78%] sm:max-w-[68%]", children: [
+                    !isReadOnly && !msg.is_deleted && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "div",
+                      {
+                        className: `absolute top-1 ${isOutbound ? "-left-20" : "-right-16"} hidden group-hover:flex items-center gap-1 bg-white/95 border border-slate-200 rounded-full px-1.5 py-0.5 shadow-sm z-20`,
+                        children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => setReactPickerMsgId(
+                                reactPickerMsgId === msg.id ? null : msg.id
+                              ),
+                              className: "p-1 text-slate-500 hover:text-amber-500",
+                              title: "React",
+                              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Smile, { className: "w-3.5 h-3.5" })
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => setActiveActionMsgId(
+                                activeActionMsgId === msg.id ? null : msg.id
+                              ),
+                              className: "p-1 text-slate-500 hover:text-slate-800",
+                              title: "Actions",
+                              children: /* @__PURE__ */ jsxRuntimeExports.jsx(EllipsisVertical, { className: "w-3.5 h-3.5" })
+                            }
+                          )
+                        ]
+                      }
+                    ),
+                    reactPickerMsgId === msg.id && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "div",
+                      {
+                        className: `absolute -top-9 ${isOutbound ? "right-0" : "left-0"} bg-white border border-slate-200 rounded-full px-2 py-1 shadow-lg flex items-center gap-1 z-30`,
+                        children: QUICK_EMOJIS.map((em) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                          "button",
+                          {
+                            type: "button",
+                            onClick: () => handleReact(msg, em),
+                            className: "hover:scale-125 transition text-sm px-0.5",
+                            children: em
+                          },
+                          em
+                        ))
+                      }
+                    ),
+                    activeActionMsgId === msg.id && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "div",
+                      {
+                        className: `absolute top-7 ${isOutbound ? "right-0" : "left-0"} bg-white border border-slate-200 rounded-xl shadow-lg py-1 w-32 z-30 text-xs font-semibold`,
+                        children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => {
+                                setReplyingTo(msg);
+                                setActiveActionMsgId(null);
+                              },
+                              className: "w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx(Reply, { className: "w-3.5 h-3.5" }),
+                                " Reply"
+                              ]
+                            }
+                          ),
+                          isOutbound && msg.type === "text" && !msg.is_deleted && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => {
+                                setEditingMsg(msg);
+                                setEditDraft(msg.content || "");
+                                setActiveActionMsgId(null);
+                              },
+                              className: "w-full px-3 py-1.5 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx(Pen, { className: "w-3.5 h-3.5" }),
+                                " Edit"
+                              ]
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => {
+                                setDeleteModalMsg(msg);
+                                setActiveActionMsgId(null);
+                              },
+                              className: "w-full px-3 py-1.5 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-600",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "w-3.5 h-3.5" }),
+                                " Delete"
+                              ]
+                            }
+                          )
+                        ]
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "div",
+                      {
+                        className: `rounded-2xl px-3.5 py-2 shadow-sm transition-all ${isOutbound ? "bg-[#dcf8c6] rounded-tr-sm" : "bg-white rounded-tl-sm"}`,
+                        children: [
+                          msg.parent_message_id && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                            "button",
+                            {
+                              type: "button",
+                              onClick: () => scrollToParentMessage(msg.parent_message_id),
+                              className: "w-full text-left mb-1.5 p-2 rounded-lg bg-black/5 border-l-4 border-emerald-500 text-xs hover:bg-black/10 transition",
+                              children: [
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-bold text-emerald-700", children: msg.parent_direction === "outbound" ? "You" : selectedContact.name || "Contact" }),
+                                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-slate-600 truncate", children: msg.parent_type === "image" ? "📷 Image" : msg.parent_type === "document" ? "📄 Document" : msg.parent_content || "Original message" })
+                              ]
+                            }
+                          ),
+                          editingMsg?.id === msg.id ? /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { onSubmit: handleSaveEdit, className: "space-y-2 min-w-[200px]", children: [
+                            /* @__PURE__ */ jsxRuntimeExports.jsx(
+                              "input",
+                              {
+                                type: "text",
+                                value: editDraft,
+                                onChange: (e3) => setEditDraft(e3.target.value),
+                                autoFocus: true,
+                                className: "w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-400 rounded-lg focus:outline-none"
+                              }
+                            ),
+                            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-end gap-1.5", children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                "button",
+                                {
+                                  type: "button",
+                                  onClick: () => setEditingMsg(null),
+                                  className: "px-2 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-700",
+                                  children: "Cancel"
+                                }
+                              ),
+                              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                                "button",
+                                {
+                                  type: "submit",
+                                  className: "px-2.5 py-1 text-[10px] font-bold bg-emerald-600 text-white rounded-md",
+                                  children: "Save"
+                                }
+                              )
+                            ] })
+                          ] }) : renderMessageBody(msg),
+                          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-end gap-1 mt-1", children: [
+                            msg.is_edited && !msg.is_deleted && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] italic text-slate-400 mr-1", children: "edited" }),
+                            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-slate-500", children: formatBubbleTime(msg.created_at) }),
+                            isOutbound && renderStatusTick(msg.status)
+                          ] })
+                        ]
+                      }
+                    ),
+                    msg.reaction && !msg.is_deleted && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: isReadOnly,
+                        onClick: () => handleReact(msg, msg.reaction),
+                        title: isReadOnly ? "" : "Click to remove reaction",
+                        className: `mt-0.5 inline-flex items-center px-1.5 py-0.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs ${isOutbound ? "float-right mr-1" : "ml-1"}`,
+                        children: msg.reaction
+                      }
+                    )
+                  ] })
+                },
+                msg.id
+              );
+            })
+          ] }, group.label))
+        }
+      ),
+      !isReadOnly && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white border-t border-slate-200 p-3 space-y-2 relative", children: [
+        replyingTo && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 border-l-4 border-emerald-500 rounded-lg", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[10px] font-bold text-emerald-700", children: [
+              "Replying to ",
+              replyingTo.direction === "outbound" ? "Yourself" : selectedContact.name || selectedContact.phone
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-600 truncate", children: replyingTo.type === "image" ? "📷 Image" : replyingTo.type === "document" ? "📄 Document" : replyingTo.content })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setReplyingTo(null),
+              className: "p-1 text-slate-400 hover:text-slate-600",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
+            }
+          )
+        ] }),
+        showComposerEmoji && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute bottom-16 left-3 bg-white border border-slate-200 rounded-2xl p-2 shadow-xl flex flex-wrap gap-1.5 max-w-[260px] z-30", children: COMPOSER_EMOJIS.map((em) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setComposerText((prev) => prev + em),
+            className: "text-lg hover:scale-125 transition p-1",
+            children: em
+          },
+          em
+        )) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { onSubmit: handleSendMessage, className: "flex items-center gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setShowComposerEmoji((prev) => !prev),
+              className: "p-2 text-slate-500 hover:text-emerald-600 rounded-full hover:bg-slate-100 transition",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Smile, { className: "w-5 h-5" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "text",
+              value: composerText,
+              onChange: (e3) => setComposerText(e3.target.value),
+              placeholder: "Type a WhatsApp message...",
+              className: "flex-1 px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:border-emerald-500"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "submit",
+              disabled: !composerText.trim() || sending,
+              className: "p-2.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Send, { className: "w-4 h-4" })
+            }
+          )
+        ] })
+      ] })
+    ] }) }),
+    deleteModalMsg && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-black text-slate-900", children: "Delete Message?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-500", children: "Choose how you want to delete this message from the chat history." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-2 pt-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => handleDelete("everyone"),
+            className: "w-full py-2.5 px-4 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition",
+            children: "Delete for everyone"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => handleDelete("me"),
+            className: "w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition",
+            children: "Delete for me"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setDeleteModalMsg(null),
+            className: "w-full py-2 px-4 rounded-xl text-slate-500 text-xs font-bold hover:bg-slate-50 transition",
+            children: "Cancel"
+          }
+        )
+      ] })
+    ] }) }),
+    previewImageUrl && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        onClick: () => setPreviewImageUrl(null),
+        className: "fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setPreviewImageUrl(null),
+              className: "absolute top-6 right-6 p-2 text-white/80 hover:text-white",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-7 h-7" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src: previewImageUrl,
+              alt: "Full preview",
+              onClick: (e3) => e3.stopPropagation(),
+              className: "max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain"
+            }
+          )
+        ]
+      }
+    )
+  ] });
+};
 const CREReportsAdmin = () => {
   const [activeTab, setActiveTab] = reactExports.useState("walkin");
   const tabs = [
     { id: "walkin", name: "Walk-in Hub", icon: Activity },
     { id: "work", name: "Work Reports", icon: FileText },
-    { id: "monthly", name: "Monthly Hub", icon: History }
+    { id: "monthly", name: "Monthly Hub", icon: History },
+    { id: "chat", name: "Live Chat", icon: MessageSquare }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsx(CREProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-6", children: [
@@ -128237,7 +130586,8 @@ const CREReportsAdmin = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-4", children: [
       activeTab === "walkin" && /* @__PURE__ */ jsxRuntimeExports.jsx(WalkinHub, { hideHeader: true }),
       activeTab === "work" && /* @__PURE__ */ jsxRuntimeExports.jsx(WorkReports, { hideHeader: true }),
-      activeTab === "monthly" && /* @__PURE__ */ jsxRuntimeExports.jsx(MonthlyReports, { hideHeader: true })
+      activeTab === "monthly" && /* @__PURE__ */ jsxRuntimeExports.jsx(MonthlyReports, { hideHeader: true }),
+      activeTab === "chat" && /* @__PURE__ */ jsxRuntimeExports.jsx(LiveChat, {})
     ] })
   ] }) });
 };
@@ -133434,7 +135784,8 @@ const Sidebar = ({ open, onClose }) => {
     window.location.href = "/login";
   };
   const links = [
-    { name: "CRE Reports", path: "/cre/reports", icon: LayoutDashboard }
+    { name: "CRE Reports", path: "/cre/reports", icon: LayoutDashboard },
+    { name: "Live Chat", path: "/cre/chat", icon: MessageSquare }
   ];
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform ${open ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 shadow-sm`, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col h-full uppercase tracking-tighter", children: [
@@ -133529,12 +135880,13 @@ const Layout = ({ children }) => {
     ] })
   ] });
 };
-const CREReports = () => {
-  const [activeTab, setActiveTab] = reactExports.useState("walkin");
+const CREReports = ({ defaultTab = "walkin" }) => {
+  const [activeTab, setActiveTab] = reactExports.useState(defaultTab);
   const tabs = [
     { id: "walkin", name: "Walk-in Hub", icon: LayoutDashboard },
     { id: "work", name: "Work Reports", icon: FileText },
-    { id: "monthly", name: "Monthly Data", icon: History }
+    { id: "monthly", name: "Monthly Data", icon: History },
+    { id: "chat", name: "Live Chat", icon: MessageSquare }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-6", children: [
@@ -133561,7 +135913,8 @@ const CREReports = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-4", children: [
       activeTab === "walkin" && /* @__PURE__ */ jsxRuntimeExports.jsx(WalkinHub, { hideHeader: true }),
       activeTab === "work" && /* @__PURE__ */ jsxRuntimeExports.jsx(WorkReports, { hideHeader: true }),
-      activeTab === "monthly" && /* @__PURE__ */ jsxRuntimeExports.jsx(MonthlyReports, { hideHeader: true })
+      activeTab === "monthly" && /* @__PURE__ */ jsxRuntimeExports.jsx(MonthlyReports, { hideHeader: true }),
+      activeTab === "chat" && /* @__PURE__ */ jsxRuntimeExports.jsx(LiveChat, {})
     ] })
   ] });
 };
@@ -133569,6 +135922,7 @@ const CREApp = () => {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(CREProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "reports", replace: true }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(CREReports, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "chat", element: /* @__PURE__ */ jsxRuntimeExports.jsx(CREReports, { defaultTab: "chat" }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "walkin-hub", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "../reports", replace: true }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "work-reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "../reports", replace: true }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "monthly-reports", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "../reports", replace: true }) }),
@@ -134398,7 +136752,7 @@ const ForgotPassword = () => {
   const [newPassword, setNewPassword] = reactExports.useState("");
   const [loading, setLoading] = reactExports.useState(false);
   const [error, setError] = reactExports.useState("");
-  const [message, setMessage] = reactExports.useState("");
+  const [message2, setMessage] = reactExports.useState("");
   const handleRequestOTP = async (e3) => {
     e3.preventDefault();
     setLoading(true);

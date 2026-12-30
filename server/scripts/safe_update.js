@@ -1,4 +1,5 @@
 const { PrismaClient } = require('@prisma/client');
+const { ensureChatTables, getPool } = require('../src/db/chatDb');
 const prisma = new PrismaClient();
 
 async function findTableName(baseName) {
@@ -100,11 +101,14 @@ async function main() {
     }
     
     console.log('🚀 Database schema check completed successfully.');
+    await ensureChatTables();
+    console.log('✅ Live Chat tables (contacts, chat_messages) verified.');
   } catch (error) {
     console.error('❌ Error updating database:', error.message);
     process.exit(1);
   } finally {
     await prisma.$disconnect();
+    await getPool().end().catch(() => {});
   }
 }
 

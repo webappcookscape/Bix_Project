@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, LogOut, History, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, FileText, LogOut, History, ExternalLink, MessageSquare } from 'lucide-react';
 
 const Sidebar = ({ open, onClose }) => {
     const handleLogout = () => {
@@ -10,6 +10,7 @@ const Sidebar = ({ open, onClose }) => {
 
     const links = [
         { name: 'CRE Reports', path: '/cre/reports', icon: LayoutDashboard },
+        { name: 'Live Chat', path: '/cre/chat', icon: MessageSquare },
     ];
 
     const user = JSON.parse(localStorage.getItem('user') || '{}');

@@ -1,0 +1,100 @@
+const { Pool } = require('pg');
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+
+let pool = null;
+
+function getPool() {
+    if (!pool) {
+        pool = new Pool({
+            connectionString: process.env.DATABASE_URL
+        });
+    }
+    return pool;
+}
+
+const MIGRATION_SQL = `
+CREATE TABLE IF NOT EXISTS contacts (
+    id SERIAL PRIMARY KEY,
+    name TEXT,
+    phone TEXT UNIQUE,
+    last_message TEXT,
+    last_message_at TIMESTAMP,
+    bot_state TEXT,
+    bot_data JSONB DEFAULT '{}'::jsonb,
+    bot_enabled BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS name TEXT;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS last_message TEXT;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS last_message_at TIMESTAMP;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_state TEXT;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_data JSONB DEFAULT '{}'::jsonb;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_enabled BOOLEAN DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id SERIAL PRIMARY KEY,
+    contact_id INTEGER REFERENCES contacts(id) ON DELETE CASCADE,
+    direction TEXT NOT NULL,
+    type TEXT DEFAULT 'text',
+    content TEXT,
+    status TEXT DEFAULT 'sent',
+    message_id TEXT UNIQUE,
+    reaction TEXT,
+    parent_message_id TEXT,
+    is_read BOOLEAN DEFAULT false,
+    is_edited BOOLEAN DEFAULT false,
+    is_deleted BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_contact_id ON chat_messages(contact_id);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_message_id ON chat_messages(message_id);
+
+CREATE TABLE IF NOT EXISTS chat_settings (
+    key TEXT PRIMARY KEY,
+    value JSONB NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO chat_settings (key, value)
+VALUES ('bot_enabled', '{"enabled": false}'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS campaigns (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS campaign_contacts (
+    campaign_id INTEGER REFERENCES campaigns(id) ON DELETE CASCADE,
+    contact_id INTEGER REFERENCES contacts(id) ON DELETE CASCADE,
+    PRIMARY KEY (campaign_id, contact_id)
+);
+`;
+
+async function ensureChatTables() {
+    const db = getPool();
+    await db.query(MIGRATION_SQL);
+}
+
+if (require.main === module) {
+    ensureChatTables()
+        .then(() => {
+            console.log('[LiveChat Migration] contacts & chat_messages tables verified.');
+            return getPool().end();
+        })
+        .catch((err) => {
+            console.error('[LiveChat Migration] Failed:', err.message);
+            process.exit(1);
+        });
+}
+
+module.exports = {
+    getPool,
+    ensureChatTables
+};
