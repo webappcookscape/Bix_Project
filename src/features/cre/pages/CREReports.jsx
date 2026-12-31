@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LayoutDashboard, FileText, History, MessageSquare } from 'lucide-react';
 import WalkinHub from './WalkinHub';
 import WorkReports from './WorkReports';
@@ -8,6 +8,10 @@ import LiveChat from './LiveChat';
 const CREReports = ({ defaultTab = 'walkin' }) => {
     const [activeTab, setActiveTab] = useState(defaultTab);
     const isDark = false;
+
+    useEffect(() => {
+        setActiveTab(defaultTab);
+    }, [defaultTab]);
 
     const tabs = [
         { id: 'walkin', name: 'Walk-in Hub', icon: LayoutDashboard },

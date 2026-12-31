@@ -80,6 +80,49 @@ CREATE TABLE IF NOT EXISTS campaign_contacts (
 async function ensureChatTables() {
     const db = getPool();
     await db.query(MIGRATION_SQL);
+
+    // Backfill existing WalkinHubEntry visitors into contacts if not already present
+    try {
+        const tableCheck = await db.query(`
+            SELECT tablename FROM pg_catalog.pg_tables
+            WHERE schemaname = 'public' AND LOWER(tablename) = 'walkinhubentry'
+            LIMIT 1
+        `);
+        const walkinTable = tableCheck.rows[0]?.tablename;
+        if (walkinTable) {
+            await db.query(`
+                INSERT INTO contacts (name, phone, last_message, last_message_at, bot_enabled)
+                SELECT DISTINCT ON (norm_phone)
+                    COALESCE(NULLIF(TRIM("clientName"), ''), norm_phone) AS name,
+                    norm_phone AS phone,
+                    CASE
+                        WHEN "whatsappStatus" = 'SENT' THEN '📋 vistors_review sent'
+                        ELSE 'Walk-in visitor'
+                    END AS last_message,
+                    COALESCE("whatsappSentAt", "createdAt", CURRENT_TIMESTAMP) AS last_message_at,
+                    true AS bot_enabled
+                FROM (
+                    SELECT
+                        "clientName",
+                        "whatsappStatus",
+                        "whatsappSentAt",
+                        "createdAt",
+                        CASE
+                            WHEN LENGTH(REGEXP_REPLACE(REGEXP_REPLACE(COALESCE("contactNumber", ''), '[^0-9]', '', 'g'), '^0+', '')) = 10
+                            THEN '91' || REGEXP_REPLACE(REGEXP_REPLACE(COALESCE("contactNumber", ''), '[^0-9]', '', 'g'), '^0+', '')
+                            ELSE REGEXP_REPLACE(REGEXP_REPLACE(COALESCE("contactNumber", ''), '[^0-9]', '', 'g'), '^0+', '')
+                        END AS norm_phone
+                    FROM "${walkinTable}"
+                ) sub
+                WHERE LENGTH(norm_phone) >= 10
+                  AND norm_phone NOT IN ('0000000000', '1234567890', '9876543210')
+                ORDER BY norm_phone, COALESCE("whatsappSentAt", "createdAt") DESC
+                ON CONFLICT (phone) DO NOTHING;
+            `);
+        }
+    } catch (err) {
+        console.warn('[LiveChat Migration] WalkinHubEntry backfill skipped:', err.message);
+    }
 }
 
 if (require.main === module) {

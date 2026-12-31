@@ -136016,6 +136016,9 @@ const Layout = ({ children }) => {
 };
 const CREReports = ({ defaultTab = "walkin" }) => {
   const [activeTab, setActiveTab] = reactExports.useState(defaultTab);
+  reactExports.useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
   const tabs = [
     { id: "walkin", name: "Walk-in Hub", icon: LayoutDashboard },
     { id: "work", name: "Work Reports", icon: FileText },
