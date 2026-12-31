@@ -32,7 +32,8 @@ exports.sendReviewTemplate = async (
     phoneNumber,
     clientName,
     employeeName = 'Cookscape Team',
-    employeeRole = 'Client Relationship Executive'
+    employeeRole = 'Client Relationship Executive',
+    creId = null
 ) => {
     const { token, phoneId } = getCredentials();
 
@@ -121,13 +122,14 @@ exports.sendReviewTemplate = async (
         try {
             const db = getPool();
             const contactRes = await db.query(
-                `INSERT INTO contacts (name, phone, bot_enabled)
-                 VALUES ($1, $2, true)
+                `INSERT INTO contacts (name, phone, bot_enabled, cre_id)
+                 VALUES ($1, $2, true, $3)
                  ON CONFLICT (phone) DO UPDATE
                  SET name = COALESCE(NULLIF(contacts.name, ''), EXCLUDED.name),
+                     cre_id = COALESCE(contacts.cre_id, EXCLUDED.cre_id),
                      updated_at = CURRENT_TIMESTAMP
                  RETURNING id`,
-                [safeClientName, cleanPhone]
+                [safeClientName, cleanPhone, creId || null]
             );
             const contactId = contactRes.rows[0]?.id;
             const waMessageId = response.data?.messages?.[0]?.id || `tpl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

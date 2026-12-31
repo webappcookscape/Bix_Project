@@ -36,7 +36,8 @@ async function processWhatsAppReview(entryId) {
             entry.contactNumber,
             entry.clientName,
             entry.cre?.name,
-            formatEmployeeRole(entry.cre?.role)
+            formatEmployeeRole(entry.cre?.role),
+            entry.creId
         );
         
         const updateData = {

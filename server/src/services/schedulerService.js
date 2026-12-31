@@ -200,7 +200,8 @@ const checkPendingReviewRequests = async () => {
                 entry.contactNumber,
                 entry.clientName,
                 entry.cre?.name,
-                formatRole(entry.cre?.role)
+                formatRole(entry.cre?.role),
+                entry.creId
             );
             if (result.success) {
                 await prisma.walkinHubEntry.update({

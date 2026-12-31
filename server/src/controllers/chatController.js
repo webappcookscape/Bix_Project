@@ -12,6 +12,16 @@ const getMessagePreview = (type, content) => {
     return String(content || '').slice(0, 120);
 };
 
+const isScopedCRE = (req) => (req.user?.role || '').toUpperCase() === 'CLIENT_RELATIONSHIP_EXECUTIVE';
+
+const canAccessContact = (req, contact) => {
+    if (!contact) return false;
+    if (isScopedCRE(req)) {
+        return contact.cre_id === req.user.id;
+    }
+    return true;
+};
+
 exports.getChats = async (req, res) => {
     try {
         const db = getPool();
@@ -20,6 +30,11 @@ exports.getChats = async (req, res) => {
         const params = [];
         const joins = [];
         const where = [`NULLIF(TRIM(c.phone), '') IS NOT NULL`];
+
+        if (isScopedCRE(req)) {
+            params.push(req.user.id);
+            where.push(`c.cre_id = $${params.length}`);
+        }
 
         if (campaignId && String(campaignId).trim() !== '') {
             params.push(parseInt(campaignId, 10));
@@ -77,6 +92,13 @@ exports.getMessages = async (req, res) => {
             return res.status(400).json({ error: 'Invalid contactId' });
         }
 
+        if (isScopedCRE(req)) {
+            const cRes = await db.query('SELECT id, cre_id FROM contacts WHERE id = $1', [contactId]);
+            if (!canAccessContact(req, cRes.rows[0])) {
+                return res.status(403).json({ error: 'Access denied' });
+            }
+        }
+
         const sql = `
             SELECT
                 m.*,
@@ -109,10 +131,13 @@ exports.sendMessage = async (req, res) => {
             return res.status(400).json({ error: 'contactId and message body are required' });
         }
 
-        const contactRes = await db.query('SELECT id, phone, name FROM contacts WHERE id = $1', [parsedContactId]);
+        const contactRes = await db.query('SELECT id, phone, name, cre_id FROM contacts WHERE id = $1', [parsedContactId]);
         const contact = contactRes.rows[0];
         if (!contact || !contact.phone) {
             return res.status(404).json({ error: 'Contact with valid phone not found' });
+        }
+        if (!canAccessContact(req, contact)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
 
         const cleanBody = String(body).trim();
@@ -161,10 +186,13 @@ exports.reactToMessage = async (req, res) => {
             return res.status(400).json({ error: 'contactId and messageId are required' });
         }
 
-        const contactRes = await db.query('SELECT id, phone FROM contacts WHERE id = $1', [parsedContactId]);
+        const contactRes = await db.query('SELECT id, phone, cre_id FROM contacts WHERE id = $1', [parsedContactId]);
         const contact = contactRes.rows[0];
         if (!contact || !contact.phone) {
             return res.status(404).json({ error: 'Contact not found' });
+        }
+        if (!canAccessContact(req, contact)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
 
         const waRes = await whatsappCloud.sendReaction({
@@ -199,10 +227,19 @@ exports.editMessage = async (req, res) => {
             return res.status(400).json({ error: 'Valid message id and content are required' });
         }
 
-        const existingRes = await db.query('SELECT * FROM chat_messages WHERE id = $1', [id]);
+        const existingRes = await db.query(
+            `SELECT m.*, c.cre_id AS contact_cre_id
+             FROM chat_messages m
+             JOIN contacts c ON c.id = m.contact_id
+             WHERE m.id = $1`,
+            [id]
+        );
         const existing = existingRes.rows[0];
         if (!existing) {
             return res.status(404).json({ error: 'Message not found' });
+        }
+        if (isScopedCRE(req) && existing.contact_cre_id !== req.user.id) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         if (existing.direction !== 'outbound' || existing.type !== 'text' || existing.is_deleted) {
             return res.status(400).json({ error: 'Only non-deleted outbound text messages can be edited' });
@@ -228,6 +265,19 @@ exports.deleteMessage = async (req, res) => {
 
         if (Number.isNaN(id)) {
             return res.status(400).json({ error: 'Invalid message id' });
+        }
+
+        if (isScopedCRE(req)) {
+            const ownerRes = await db.query(
+                `SELECT c.cre_id FROM chat_messages m JOIN contacts c ON c.id = m.contact_id WHERE m.id = $1`,
+                [id]
+            );
+            if (!ownerRes.rows[0]) {
+                return res.status(404).json({ error: 'Message not found' });
+            }
+            if (ownerRes.rows[0].cre_id !== req.user.id) {
+                return res.status(403).json({ error: 'Access denied' });
+            }
         }
 
         if (mode === 'me') {
@@ -259,6 +309,13 @@ exports.markAsRead = async (req, res) => {
         const contactId = parseInt(req.params.contactId, 10);
         if (Number.isNaN(contactId)) {
             return res.status(400).json({ error: 'Invalid contactId' });
+        }
+
+        if (isScopedCRE(req)) {
+            const cRes = await db.query('SELECT id, cre_id FROM contacts WHERE id = $1', [contactId]);
+            if (!canAccessContact(req, cRes.rows[0])) {
+                return res.status(403).json({ error: 'Access denied' });
+            }
         }
 
         await db.query(
@@ -313,14 +370,16 @@ exports.upsertContact = async (req, res) => {
         }
 
         const cleanName = String(name || cleanPhone).trim();
+        const creId = isScopedCRE(req) ? req.user.id : null;
         const result = await db.query(
-            `INSERT INTO contacts (name, phone, bot_enabled)
-             VALUES ($1, $2, true)
+            `INSERT INTO contacts (name, phone, bot_enabled, cre_id)
+             VALUES ($1, $2, true, $3)
              ON CONFLICT (phone) DO UPDATE
              SET name = COALESCE(NULLIF($1, ''), contacts.name),
+                 cre_id = COALESCE(contacts.cre_id, EXCLUDED.cre_id),
                  updated_at = CURRENT_TIMESTAMP
              RETURNING *, 0::int AS unread_count`,
-            [cleanName, cleanPhone]
+            [cleanName, cleanPhone, creId]
         );
 
         res.status(201).json(result.rows[0]);
@@ -340,10 +399,13 @@ exports.sendVisitorsReviewTemplate = async (req, res) => {
             return res.status(400).json({ error: 'Valid contactId is required' });
         }
 
-        const contactRes = await db.query('SELECT id, name, phone FROM contacts WHERE id = $1', [parsedContactId]);
+        const contactRes = await db.query('SELECT id, name, phone, cre_id FROM contacts WHERE id = $1', [parsedContactId]);
         const contact = contactRes.rows[0];
         if (!contact || !contact.phone) {
             return res.status(404).json({ error: 'Contact with valid phone not found' });
+        }
+        if (!canAccessContact(req, contact)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
 
         const empName = employeeName || req.user?.name || 'Cookscape Team';

@@ -34,6 +34,8 @@ ALTER TABLE contacts ADD COLUMN IF NOT EXISTS last_message_at TIMESTAMP;
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_state TEXT;
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_data JSONB DEFAULT '{}'::jsonb;
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS bot_enabled BOOLEAN DEFAULT true;
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS cre_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_contacts_cre_id ON contacts(cre_id);
 
 CREATE TABLE IF NOT EXISTS chat_messages (
     id SERIAL PRIMARY KEY,
@@ -91,7 +93,7 @@ async function ensureChatTables() {
         const walkinTable = tableCheck.rows[0]?.tablename;
         if (walkinTable) {
             await db.query(`
-                INSERT INTO contacts (name, phone, last_message, last_message_at, bot_enabled)
+                INSERT INTO contacts (name, phone, last_message, last_message_at, bot_enabled, cre_id)
                 SELECT DISTINCT ON (norm_phone)
                     COALESCE(NULLIF(TRIM("clientName"), ''), norm_phone) AS name,
                     norm_phone AS phone,
@@ -100,13 +102,15 @@ async function ensureChatTables() {
                         ELSE 'Walk-in visitor'
                     END AS last_message,
                     COALESCE("whatsappSentAt", "createdAt", CURRENT_TIMESTAMP) AS last_message_at,
-                    true AS bot_enabled
+                    true AS bot_enabled,
+                    "creId" AS cre_id
                 FROM (
                     SELECT
                         "clientName",
                         "whatsappStatus",
                         "whatsappSentAt",
                         "createdAt",
+                        "creId",
                         CASE
                             WHEN LENGTH(REGEXP_REPLACE(REGEXP_REPLACE(COALESCE("contactNumber", ''), '[^0-9]', '', 'g'), '^0+', '')) = 10
                             THEN '91' || REGEXP_REPLACE(REGEXP_REPLACE(COALESCE("contactNumber", ''), '[^0-9]', '', 'g'), '^0+', '')
@@ -117,7 +121,8 @@ async function ensureChatTables() {
                 WHERE LENGTH(norm_phone) >= 10
                   AND norm_phone NOT IN ('0000000000', '1234567890', '9876543210')
                 ORDER BY norm_phone, COALESCE("whatsappSentAt", "createdAt") DESC
-                ON CONFLICT (phone) DO NOTHING;
+                ON CONFLICT (phone) DO UPDATE
+                SET cre_id = COALESCE(contacts.cre_id, EXCLUDED.cre_id);
             `);
         }
     } catch (err) {
