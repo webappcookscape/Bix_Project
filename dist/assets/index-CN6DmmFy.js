@@ -19300,14 +19300,17 @@ const AppProvider = ({ children }) => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [empRes, projRes, taskRes] = await Promise.all([
+      const [empRes, projRes, taskRes] = await Promise.allSettled([
         api.get("/employees"),
         api.get("/projects"),
         api.get("/tasks")
       ]);
-      setEmployees(empRes.data);
-      setProjects(projRes.data);
-      setTasks(taskRes.data);
+      if (empRes.status === "fulfilled") setEmployees(empRes.value.data);
+      else console.error("Error fetching employees:", empRes.reason);
+      if (projRes.status === "fulfilled") setProjects(projRes.value.data);
+      else console.error("Error fetching projects:", projRes.reason);
+      if (taskRes.status === "fulfilled") setTasks(taskRes.value.data);
+      else console.error("Error fetching tasks:", taskRes.reason);
     } catch (err) {
       console.error("Error fetching data:", err);
     } finally {
